@@ -151,6 +151,7 @@ export interface Room {
   // --- nhiệm vụ phụ ---
   missionsOn: boolean; // luật phòng, sống qua restart() — như eventLevel
   dodgeCityOn: boolean; // luật phòng: có trộn bộ Dodge City vào nọc không — như missionsOn
+  roleCounts?: Record<Role, number> | null; // null = dùng ROLE_SETUP mặc định theo số người
   dealtMissionIds: string[]; // đã chia hoặc đã lộ; pool loại trừ danh sách này
   missionFeed: MissionReveal[];
   missionSeq: number;
