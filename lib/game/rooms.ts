@@ -161,6 +161,15 @@ export function addPlayer(
   if (!room) return err("no-such-room");
   if (room.phase !== "lobby") return err("game-in-progress");
 
+  if (socketId) {
+    const existing = room.players.find((p) => p.socketId === socketId);
+    if (existing) {
+      existing.name = name.trim().slice(0, 20) || "Người chơi";
+      existing.connected = true;
+      return { ok: true, player: existing };
+    }
+  }
+
   // A lobby that is "full" of bots is not full to a human: bots exist only to
   // fill empty seats for testing, so a real arrival takes one back rather than
   // being turned away from a table of machines. Replaced in place, because seat
