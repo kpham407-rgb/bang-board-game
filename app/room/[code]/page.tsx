@@ -21,6 +21,7 @@ import type { VoicePresence } from "@/components/room/VoiceChat";
 
 // Voice chat (WebRTC P2P) + giọng đọc thông báo (TTS). Chỉ chạy trên client.
 const VoiceChat = dynamic(() => import("@/components/room/VoiceChat"), { ssr: false });
+const FloatingChat = dynamic(() => import("@/components/room/FloatingChat"), { ssr: false });
 
 export default function RoomPage() {
   const params = useParams();
@@ -134,6 +135,9 @@ export default function RoomPage() {
         rejoinSeq={rejoinSeq}
         onPresenceChange={setVoicePresence}
       />
+
+      <FloatingChat code={code} selfPlayerId={view.you.id} rejoinSeq={rejoinSeq} />
+      
       {/* calls you back when it is your turn or you must react while the tab is hidden */}
       <TurnAlert view={view} />
 
