@@ -7,9 +7,11 @@
 // that arrow with it and put this module back inside the cycle, so it stays in
 // index.ts. Slightly out of place by name; the module graph stays a stack.
 
-import { LobbySummary, LogEntry, MAX_PLAYERS, MySeat, Role } from "../types";
+import { LobbySummary, LogEntry, MAX_PLAYERS, MIN_PLAYERS, MySeat, Role } from "../types";
 import { err, Result } from "../errors";
 import { Player, ROLE_SETUP, Room, genCode, genId, rooms } from "./state";
+
+const ROLE_ORDER: Role[] = ["sheriff", "deputy", "outlaw", "renegade"];
 
 export function getRoom(code: string): Room | undefined {
   return rooms.get(code);
@@ -21,8 +23,77 @@ export function roleSetupFor(n: number): { role: Role; count: number }[] {
   if (!setup) return [];
   const counts = new Map<Role, number>();
   for (const r of setup) counts.set(r, (counts.get(r) || 0) + 1);
-  const order: Role[] = ["sheriff", "deputy", "outlaw", "renegade"];
-  return order.filter((r) => counts.has(r)).map((role) => ({ role, count: counts.get(role)! }));
+  return ROLE_ORDER.filter((r) => counts.has(r)).map((role) => ({ role, count: counts.get(role)! }));
+}
+
+function defaultRoleCounts(n: number): Record<Role, number> {
+  const counts: Record<Role, number> = { sheriff: 0, deputy: 0, outlaw: 0, renegade: 0 };
+  const setup = ROLE_SETUP[n];
+  if (setup) for (const r of setup) counts[r] += 1;
+  return counts;
+}
+
+function isValidRoleCounts(
+  counts: Record<Role, number> | null | undefined,
+  n: number
+): counts is Record<Role, number> {
+  if (!counts || typeof counts !== "object" || n < 1) return false;
+  for (const r of ROLE_ORDER) {
+    const v = counts[r];
+    if (typeof v !== "number" || !Number.isInteger(v) || v < 0) return false;
+  }
+  if (counts.sheriff !== 1) return false;
+  if (counts.outlaw + counts.renegade < 1) return false;
+  return counts.sheriff + counts.deputy + counts.outlaw + counts.renegade === n;
+}
+
+export function isCustomRoleSetup(room: Room): boolean {
+  const n = room.players.length;
+  return n >= MIN_PLAYERS && n <= MAX_PLAYERS && isValidRoleCounts(room.roleCounts, n);
+}
+
+export function roomRoleCounts(room: Room): Record<Role, number> {
+  if (isCustomRoleSetup(room) && room.roleCounts) {
+    return { ...room.roleCounts };
+  }
+  return defaultRoleCounts(room.players.length);
+}
+
+export function roomRoleSetup(room: Room): { role: Role; count: number }[] {
+  const counts = roomRoleCounts(room);
+  return ROLE_ORDER.filter((r) => counts[r] > 0).map((role) => ({ role, count: counts[role] }));
+}
+
+export function roleArrayFor(room: Room): Role[] {
+  const counts = roomRoleCounts(room);
+  const list: Role[] = [];
+  for (const r of ROLE_ORDER) {
+    for (let i = 0; i < counts[r]; i++) list.push(r);
+  }
+  return list;
+}
+
+export function setRoleCounts(code: string, counts: Record<Role, number> | null): boolean {
+  const room = rooms.get(code);
+  if (!room || room.phase !== "lobby") return false;
+  if (counts === null) {
+    room.roleCounts = null;
+    return true;
+  }
+  const n = room.players.length;
+  if (n < MIN_PLAYERS || n > MAX_PLAYERS) return false;
+  if (!isValidRoleCounts(counts, n)) return false;
+  const def = defaultRoleCounts(n);
+  const isDefault = ROLE_ORDER.every((r) => counts[r] === def[r]);
+  room.roleCounts = isDefault
+    ? null
+    : {
+        sheriff: counts.sheriff,
+        deputy: counts.deputy,
+        outlaw: counts.outlaw,
+        renegade: counts.renegade,
+      };
+  return true;
 }
 
 export function newPlayer(name: string, socketId: string, isHost: boolean): Player {
@@ -111,6 +182,7 @@ export function createRoom(
     predictFeed: [],
     missionsOn: true,
     dodgeCityOn: false,
+    roleCounts: null,
     dealtMissionIds: [],
     missionFeed: [],
     missionSeq: 0,
@@ -131,6 +203,7 @@ export function addBot(code: string): Result {
   bot.socketId = null;
   bot.isBot = true;
   room.players.push(bot);
+  room.roleCounts = null;
   return { ok: true };
 }
 
@@ -143,6 +216,7 @@ export function removeBot(code: string): boolean {
   }
   if (idx < 0) return false;
   room.players.splice(idx, 1);
+  room.roleCounts = null;
   return true;
 }
 
@@ -181,6 +255,7 @@ export function addPlayer(
     room.players.splice(idx, 1, player);
   } else {
     room.players.push(player);
+    room.roleCounts = null;
   }
   return { ok: true, player };
 }
