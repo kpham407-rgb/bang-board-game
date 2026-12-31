@@ -63,7 +63,7 @@ export function FullscreenButton({ className }: { className?: string }) {
       if (tipTimerRef.current !== null) {
         window.clearTimeout(tipTimerRef.current);
       }
-      tipTimerRef.current = window.setTimeout(() => setIosTip(false), 4500);
+      tipTimerRef.current = window.setTimeout(() => setIosTip(false), 6000);
       return;
     }
 
@@ -80,13 +80,12 @@ export function FullscreenButton({ className }: { className?: string }) {
     }
   };
 
-  const btnClass = className ? `tqs-fs-menu-btn ${className}` : "tqs-fs-menu-btn ghost";
-
   return (
     <>
       <button
         type="button"
-        className={btnClass}
+        className={className ?? "ghost"}
+        style={{ width: "100%", padding: "8px 10px", fontSize: 13, marginTop: 8 }}
         onClick={toggleFullscreen}
         aria-label={
           isFullscreen
@@ -102,19 +101,14 @@ export function FullscreenButton({ className }: { className?: string }) {
       {iosTip && (
         <div
           style={{
-            position: "fixed",
-            top: "calc(42px + env(safe-area-inset-top, 0px))",
-            left: "calc(8px + env(safe-area-inset-left, 0px))",
-            maxWidth: 260,
-            padding: "8px 10px",
+            fontSize: 11,
+            marginTop: 6,
+            padding: "6px 8px",
             borderRadius: 8,
-            background: "rgba(18, 13, 9, 0.96)",
-            border: "1px solid rgba(224, 169, 85, 0.65)",
-            color: "#f5ecdb",
-            fontSize: "0.76rem",
-            lineHeight: 1.35,
-            zIndex: 1200,
-            boxShadow: "0 10px 26px rgba(0,0,0,0.65)",
+            background: "rgba(224, 169, 85, 0.12)",
+            border: "1px solid rgba(224, 169, 85, 0.45)",
+            color: "#ffe6b0",
+            lineHeight: 1.4,
           }}
         >
           {L(
