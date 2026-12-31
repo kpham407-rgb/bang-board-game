@@ -3411,3 +3411,11 @@ button.rule-toggle:hover:not(.on) {
     height: min(30vh, 180px);
   }
 }
+
+
+/* Sửa lỗi vỡ dấu tiếng Việt trên tiêu đề lá bài (BẮN!, ĐẤU SÚNG, THỔ DÂN!...) */
+.pcard .pc-name {
+  font-family: var(--font-card), "Roboto Slab", "Segoe UI", system-ui, sans-serif !important;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
