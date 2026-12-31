@@ -9,7 +9,10 @@ import * as game from "./lib/game";
 import * as bot from "./lib/bot";
 
 // How long between successive bot actions, so a human can follow along.
-const BOT_TICK_MS = 850;
+const BOT_TICK_MS = 1600;   // rút bài, bỏ bài, hồi máu...
+const BOT_ACTION_MS = 2600; // đánh bài, trúng đòn, đỡ đòn, chết, check, sự kiện
+const BOT_TURN_MS = 2000;   // chuyển sang lượt mới
+const BOT_DRAFT_MS = 1000;  // chọn nhân vật đầu ván
 // The socket.io room every home-page listener sits in, so the room browser can be
 // pushed to exactly the people looking at it and nobody else.
 const HOME = "home";
@@ -119,12 +122,29 @@ app.prepare().then(() => {
 
   // If a bot is due to act, run one action after a short delay, then broadcast
   // again (which re-checks for the next bot action). One timer per room.
+  function botDelayMs(room: game.Room): number {
+    if (room.phase === "drafting") return BOT_DRAFT_MS;
+    const last = room.log.at(-1)?.kind;
+    if (
+      last === "play" ||
+      last === "hit" ||
+      last === "death" ||
+      last === "react" ||
+      last === "check" ||
+      last === "event"
+    ) {
+      return BOT_ACTION_MS;
+    }
+    if (last === "turn") return BOT_TURN_MS;
+    return BOT_TICK_MS;
+  }
+
   function scheduleBots(room: game.Room, code: string) {
     if (room.botTimer || !bot.hasBotToAct(code)) return;
     room.botTimer = setTimeout(() => {
       room.botTimer = null;
       if (bot.step(code)) broadcast(code);
-    }, BOT_TICK_MS);
+    }, botDelayMs(room));
   }
 
   const hostTimers = new Map<string, ReturnType<typeof setTimeout>>();
