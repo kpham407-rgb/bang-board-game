@@ -18,6 +18,9 @@ const HOME = "home";
 // an eight-second pause rather than a dead table.
 const ACK_MS = 8000;
 
+// Thời gian chờ trước khi chuyển quyền chủ phòng nếu host mất kết nối (đủ để F5 kịp quay lại).
+const HOST_TRANSFER_MS = 30_000;
+
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOST || "0.0.0.0";
 const port = parseInt(process.env.PORT || "3000", 10);
@@ -122,13 +125,47 @@ app.prepare().then(() => {
     }, BOT_TICK_MS);
   }
 
+  const hostTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  function clearHostTimer(code: string) {
+    const t = hostTimers.get(code);
+    if (t) {
+      clearTimeout(t);
+      hostTimers.delete(code);
+    }
+  }
+
+  function scheduleHostTransfer(code: string) {
+    clearHostTimer(code);
+    const room = game.getRoom(code);
+    if (!room) return;
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host && host.socketId && host.connected) return;
+    if (!room.players.some((p) => p.id !== room.hostId && p.socketId && p.connected)) return;
+
+    hostTimers.set(
+      code,
+      setTimeout(() => {
+        hostTimers.delete(code);
+        const now = game.getRoom(code);
+        if (!now) return;
+        const currentHost = now.players.find((p) => p.id === now.hostId);
+        if (currentHost && currentHost.socketId && currentHost.connected) return;
+        const nextHost = now.players.find((p) => p.id !== now.hostId && p.socketId && p.connected);
+        if (!nextHost) return;
+        now.hostId = nextHost.id;
+        broadcast(code);
+      }, HOST_TRANSFER_MS),
+    );
+  }
+
   // Room codes travel as user input (typed, pasted, from a URL), so every handler
   // normalises before touching the room map.
   function normCode(code: string | undefined): string {
     return (code || "").toUpperCase().trim();
   }
 
-    function playerIdOf(code: string, socketId: string): string | null {
+  function playerIdOf(code: string, socketId: string): string | null {
     const room = game.getRoom(code);
     if (!room) return null;
     return room.players.find((p) => p.socketId === socketId)?.id ?? null;
@@ -214,6 +251,7 @@ app.prepare().then(() => {
       socket.join(code);
       cb({ ok: true, playerId: res.player.id });
       broadcast(code);
+      scheduleHostTransfer(code);
     });
 
     // The home page opens the room browser. The seat list is answered once here and
@@ -234,6 +272,8 @@ app.prepare().then(() => {
       if (!res.ok) return cb({ ok: false, error: res.error });
       remember(code, playerId, look);
       socket.join(code);
+      const room = game.getRoom(code);
+      if (room && room.hostId === playerId) clearHostTimer(code);
       cb({ ok: true });
       broadcast(code);
     });
@@ -386,20 +426,21 @@ app.prepare().then(() => {
       leaveMedia(normCode(code), socket.id);
     });
 
-        socket.on("rtcSignal", ({ to, data }) => {
+    socket.on("rtcSignal", ({ to, data }) => {
       io.to(to).emit("rtcSignal", { from: socket.id, data });
     });
 
     socket.on("disconnect", () => {
       for (const code of mediaRooms.keys()) leaveMedia(code, socket.id);
-      // The engine reaps empty rooms, and nothing tells us when. A socket closing is
-      // the closest thing to a signal there is, and it is rare enough to afford a sweep.
-      for (const code of looks.keys()) if (!game.getRoom(code)) looks.delete(code);
       const room = game.disconnect(socket.id);
-      if (room) broadcast(room.code);
-      // Unconditional: the room this socket was the last one in has just been
-      // reaped, and a reaped room has no broadcast left to ride out on.
-      else emitLobbies();
+      for (const code of looks.keys()) if (!game.getRoom(code)) looks.delete(code);
+      for (const code of hostTimers.keys()) if (!game.getRoom(code)) clearHostTimer(code);
+      if (room) {
+        broadcast(room.code);
+        scheduleHostTransfer(room.code);
+      } else {
+        emitLobbies();
+      }
     });
   });
 
