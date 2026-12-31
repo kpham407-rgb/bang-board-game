@@ -16,6 +16,9 @@ type TtsPrefs = {
 
 type VoiceList = SpeechSynthesisVoice[];
 type NumberOrNull = number | null;
+type StringOrNull = string | null;
+type AudioOrNull = HTMLAudioElement | null;
+type ServerSpeakFn = (text: string, priority: boolean) => void;
 
 const DEFAULT_PREFS: TtsPrefs = {
   enabled: false,
@@ -182,13 +185,52 @@ export function useVoiceAnnouncer(view: PlayerView) {
   const [viVoices, setViVoices] = useState<VoiceList>([]);
   const [hasViVoice, setHasViVoice] = useState(true);
 
+  const audioRef = useRef<AudioOrNull>(null);
+  const playSeqRef = useRef(0);
+  const isPlayingRef = useRef(false);
+  const queuedRef = useRef<StringOrNull>(null);
+  const rateRef = useRef(DEFAULT_PREFS.rate);
+  const voiceURIRef = useRef("");
+  const startServerRef = useRef<ServerSpeakFn>(() => {});
+
   const lastLenRef = useRef<NumberOrNull>(null);
   const lastSigRef = useRef("");
   const prevPendingRef = useRef(false);
   const prevPhaseRef = useRef(view.phase);
 
+  rateRef.current = prefs.rate;
+  voiceURIRef.current = prefs.voiceURI;
+
+  const ensureAudio = useCallback((): AudioOrNull => {
+    if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+    if (!audioRef.current) {
+      const el = new Audio();
+      el.preload = "auto";
+      audioRef.current = el;
+    }
+    return audioRef.current;
+  }, []);
+
+  const stopAll = useCallback(() => {
+    playSeqRef.current += 1;
+    isPlayingRef.current = false;
+    queuedRef.current = null;
+    const audio = audioRef.current;
+    if (audio) {
+      audio.onerror = null;
+      audio.onended = null;
+      audio.onloadedmetadata = null;
+      audio.pause();
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, []);
+
   useEffect(() => {
-    const ok = typeof window !== "undefined" && "speechSynthesis" in window;
+    const ok =
+      typeof window !== "undefined" &&
+      (typeof Audio !== "undefined" || "speechSynthesis" in window);
     setSupported(ok);
     if (!ok) return;
 
@@ -207,13 +249,17 @@ export function useVoiceAnnouncer(view: PlayerView) {
       // Bỏ qua lỗi đọc localStorage
     }
 
+    if (!("speechSynthesis" in window)) {
+      return () => stopAll();
+    }
+
     const updateVoices = () => {
       const all = window.speechSynthesis.getVoices();
       if (all.length === 0) return;
       const viList = all.filter(isViVoice).sort((a, b) => voiceScore(b) - voiceScore(a));
       setVoices(all);
       setViVoices(viList);
-      setHasViVoice(viList.length > 0);
+      setHasViVoice(true);
     };
 
     updateVoices();
@@ -222,46 +268,125 @@ export function useVoiceAnnouncer(view: PlayerView) {
     return () => {
       window.clearTimeout(retry);
       window.speechSynthesis.removeEventListener("voiceschanged", updateVoices);
-      window.speechSynthesis.cancel();
+      stopAll();
     };
+  }, [stopAll]);
+
+  const speakBrowser = useCallback((text: string, priority = false) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    if (priority) {
+      synth.cancel();
+    } else if (synth.pending) {
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "vi-VN";
+    utter.rate = rateRef.current;
+
+    const all = synth.getVoices();
+    const match = pickBestViVoice(all, voiceURIRef.current);
+    if (match) {
+      utter.voice = match;
+      utter.lang = match.lang || "vi-VN";
+    }
+    synth.speak(utter);
   }, []);
 
   const speak = useCallback(
     (text: string, priority = false) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      const synth = window.speechSynthesis;
-      if (priority) {
-        synth.cancel();
-      } else if (synth.pending) {
+      const audio = ensureAudio();
+      if (!audio) {
+        speakBrowser(text, priority);
         return;
       }
 
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "vi-VN";
-      utter.rate = prefs.rate;
-
-      const all = synth.getVoices();
-      const match = pickBestViVoice(all, prefs.voiceURI);
-      if (match) {
-        utter.voice = match;
-        utter.lang = match.lang || "vi-VN";
+      if (!priority && isPlayingRef.current) {
+        queuedRef.current = text;
+        return;
       }
 
-      synth.speak(utter);
+      const seq = ++playSeqRef.current;
+      if (priority) {
+        queuedRef.current = null;
+        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      }
+
+      audio.onerror = null;
+      audio.onended = null;
+      audio.onloadedmetadata = null;
+      audio.pause();
+      isPlayingRef.current = true;
+
+      let fellBack = false;
+      const fallback = () => {
+        if (seq !== playSeqRef.current || fellBack) return;
+        fellBack = true;
+        isPlayingRef.current = false;
+        queuedRef.current = null;
+        speakBrowser(text, priority);
+      };
+
+      const finish = () => {
+        if (seq !== playSeqRef.current) return;
+        isPlayingRef.current = false;
+        const nextText = queuedRef.current;
+        queuedRef.current = null;
+        if (nextText) {
+          startServerRef.current(nextText, false);
+        }
+      };
+
+      audio.defaultPlaybackRate = rateRef.current;
+      audio.src = `/api/tts?q=${encodeURIComponent(text)}`;
+      audio.playbackRate = rateRef.current;
+      audio.onloadedmetadata = () => {
+        if (seq === playSeqRef.current) {
+          audio.playbackRate = rateRef.current;
+        }
+      };
+      audio.onended = finish;
+      audio.onerror = fallback;
+
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch((err: unknown) => {
+          if (seq !== playSeqRef.current) return;
+          const name = err instanceof Error ? err.name : "";
+          if (name === "AbortError") return;
+          if (name === "NotAllowedError") {
+            isPlayingRef.current = false;
+            return;
+          }
+          fallback();
+        });
+      }
     },
-    [prefs.rate, prefs.voiceURI],
+    [ensureAudio, speakBrowser],
   );
 
-  const updatePrefs = useCallback((patch: Partial<TtsPrefs>) => {
-    setPrefs((cur) => {
-      const next = { ...cur, ...patch };
-      savePrefs(next);
-      if (patch.enabled === false && typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      return next;
-    });
-  }, []);
+  startServerRef.current = speak;
+
+  const updatePrefs = useCallback(
+    (patch: Partial<TtsPrefs>) => {
+      setPrefs((cur) => {
+        const next = { ...cur, ...patch };
+        savePrefs(next);
+        rateRef.current = next.rate;
+        if (patch.rate !== undefined && audioRef.current) {
+          audioRef.current.defaultPlaybackRate = next.rate;
+          audioRef.current.playbackRate = next.rate;
+        }
+        if (patch.enabled === false) {
+          stopAll();
+        }
+        return next;
+      });
+    },
+    [stopAll],
+  );
 
   const toggleEnabled = useCallback(() => {
     const next = !prefs.enabled;
