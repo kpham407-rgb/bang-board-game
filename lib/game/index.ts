@@ -19,7 +19,6 @@ import {
   DRAFT_PER_PLAYER,
   Pending,
   Player,
-  ROLE_SETUP,
   Room,
   aliveBySeat,
   logCheck,
@@ -60,7 +59,9 @@ import {
   notify,
   rejoin,
   removeBot,
+  roleArrayFor,
   roleSetupFor,
+  setRoleCounts,
 } from "./rooms";
 import { viewFor } from "./view";
 
@@ -97,6 +98,7 @@ export {
   rejoin,
   removeBot,
   roleSetupFor,
+  setRoleCounts,
 };
 export { viewFor };
 export { predict, cancelPrediction };
@@ -167,6 +169,7 @@ export function leaveOtherLobbies(socketId: string, keepCode?: string): Room[] {
     if (room.phase !== "lobby" || room.code === keepCode) continue;
     if (!room.players.some((p) => p.socketId === socketId)) continue;
     room.players = room.players.filter((p) => p.socketId !== socketId);
+    room.roleCounts = null;
     if (!room.players.some((p) => !p.isBot)) {
       clearBotTimer(room);
       rooms.delete(room.code);
@@ -206,8 +209,8 @@ export function startGame(code: string): Result {
   const n = room.players.length;
   if (n < MIN_PLAYERS) return err("need-players", { n: MIN_PLAYERS });
   if (n > MAX_PLAYERS) return err("too-many-players", { n: MAX_PLAYERS });
-  const setup = ROLE_SETUP[n];
-  if (!setup) return err("bad-player-count");
+  const setup = roleArrayFor(room);
+  if (setup.length !== n) return err("bad-player-count");
 
   room.players = reseat(room.players);
   const roles = shuffle(setup);
