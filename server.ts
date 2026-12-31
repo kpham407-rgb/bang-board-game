@@ -318,6 +318,12 @@ app.prepare().then(() => {
       if (game.setDodgeCityOn(code, on)) broadcast(code);
     });
 
+    socket.on("setRoleCounts", ({ code, counts }) => {
+      code = normCode(code);
+      if (!isHost(code, socket.id)) return;
+      if (game.setRoleCounts(code, counts)) broadcast(code);
+    });
+
     socket.on("setEventLevel", ({ code, level }) => {
       if (!isHost(code, socket.id)) return;
       const room = game.getRoom(code);
