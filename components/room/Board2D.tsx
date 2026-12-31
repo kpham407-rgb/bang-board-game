@@ -321,60 +321,60 @@ export function Board2D({
         <div className="tqs-seat-body">
           <div className="tqs-seat-portrait">
             {p.character ? (
-              <div className="tqs-portrait-scale">
-                <CharacterFace c={p.character} />
-              </div>
+              <CharacterFace c={p.character} />
             ) : (
               <div className="tqs-portrait-empty">?</div>
             )}
-          </div>
-          <HpColumn hp={p.hp} maxHp={p.maxHp} />
 
-          <div
-            className={`tqs-hand-badge${canSteal ? " glow" : ""}`}
+            {isTarget && (
+              <div className="tqs-target-overlay">
+                <span>🎯</span>
+              </div>
+            )}
+
+            {canSteal && !isTarget && (
+              <button
+                type="button"
+                className="tqs-steal-pill"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSteal(p.id);
+                }}
+              >
+                {L(locale, "Rút 1 lá", "Steal 1")}
+              </button>
+            )}
+
+            {isDead && (
+              <div className="tqs-status-stamp dead">
+                <span>{L(locale, "ĐÃ LOẠI", "OUT")}</span>
+                {p.role && (
+                  <small>{ROLE_EMOJI[p.role]} {roleLabel(locale, p.role)}</small>
+                )}
+              </div>
+            )}
+
+            {p.ghost && (
+              <div className="tqs-status-stamp ghost">
+                <span>👻 {L(locale, "LƯỢT MA", "GHOST")}</span>
+              </div>
+            )}
+          </div>
+
+          <HpColumn hp={p.hp} maxHp={p.maxHp} />
+        </div>
+
+        <div className="tqs-seat-meta-row">
+          <span
+            className={`tqs-hand-pill${canSteal ? " glow" : ""}`}
             title={L(locale, "Số lá trên tay", "Cards in hand")}
           >
-            🃏 {p.handCount}
-          </div>
-
+            🃏 {L(locale, `${p.handCount} lá`, `${p.handCount}`)}
+          </span>
           {p.distance !== null && (
-            <div className="tqs-dist-badge" title={L(locale, "Khoảng cách", "Distance")}>
+            <span className="tqs-dist-pill" title={L(locale, "Khoảng cách", "Distance")}>
               ↔ {p.distance}
-            </div>
-          )}
-
-          {isTarget && (
-            <div className="tqs-target-overlay">
-              <span>🎯</span>
-            </div>
-          )}
-
-          {canSteal && !isTarget && (
-            <button
-              type="button"
-              className="tqs-steal-pill"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSteal(p.id);
-              }}
-            >
-              {L(locale, "Rút 1 lá", "Steal 1")}
-            </button>
-          )}
-
-          {isDead && (
-            <div className="tqs-status-stamp dead">
-              <span>{L(locale, "ĐÃ LOẠI", "OUT")}</span>
-              {p.role && (
-                <small>{ROLE_EMOJI[p.role]} {roleLabel(locale, p.role)}</small>
-              )}
-            </div>
-          )}
-
-          {p.ghost && (
-            <div className="tqs-status-stamp ghost">
-              <span>👻 {L(locale, "LƯỢT MA", "GHOST")}</span>
-            </div>
+            </span>
           )}
         </div>
 
@@ -408,7 +408,7 @@ export function Board2D({
   return (
     <div className="tqs-board">
       <div className="tqs-watermark" aria-hidden="true">
-        <svg viewBox="0 0 240 240" width="380" height="380">
+        <svg viewBox="0 0 240 240" width="420" height="420">
           <circle cx="120" cy="120" r="106" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="8 6" />
           <circle cx="120" cy="120" r="88" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <polygon
@@ -510,7 +510,7 @@ export function Board2D({
         </div>
       </div>
 
-      {/* Khung xem kỹ năng kiểu Tam Quốc Sát khi rê chuột vào đối thủ */}
+      {/* Khung xem kỹ năng khi rê chuột vào đối thủ */}
       {hovered && hovered.character && (
         <div className="tqs-hover-panel">
           <div className="tqs-hover-head">
@@ -526,7 +526,7 @@ export function Board2D({
         </div>
       )}
 
-      {/* Khu của bạn ở cạnh dưới (3 cột: Hồ sơ | Khoảng giữa cho dãy bài | Cột trang bị) */}
+      {/* Khu của bạn ở cạnh dưới (3 cột: Hồ sơ | Bài trên tay | Cột trang bị) */}
       <div className="tqs-bottom-dock">
         <div className="tqs-self-panel">
           <div
