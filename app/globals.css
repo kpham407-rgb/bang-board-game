@@ -4590,3 +4590,47 @@ button.rule-toggle:hover:not(.on) {
     z-index: 65 !important;
   }
 }
+
+
+/* ═══ Nút rút bài nhanh & menu cài đặt trên màn ngang thấp ════════════════ */
+
+.tqs-turn-dock .tqs-quick-draw-btn {
+  width: 100% !important;
+  background: linear-gradient(180deg, #ffd670, #c8862b);
+  color: #241606;
+  font-weight: 800;
+  padding: 8px 10px !important;
+  font-size: 0.88rem;
+  border-radius: 8px;
+  border: none;
+  white-space: nowrap;
+}
+
+.tqs-turn-dock .tqs-quick-draw-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffe399, #d89635);
+}
+
+.tqs-draw-hint {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
+  color: #ffcf8f;
+  font-weight: 600;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .tqs-turn-dock .tqs-quick-draw-btn {
+    padding: 4px 8px !important;
+    font-size: 0.72rem !important;
+    border-radius: 7px;
+  }
+
+  .tqs-turn-dock .tqs-draw-hint {
+    display: none !important;
+  }
+
+  .tqs-settings-popover {
+    top: calc(34px + env(safe-area-inset-top, 0px)) !important;
+    max-height: calc(100dvh - 42px - env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
