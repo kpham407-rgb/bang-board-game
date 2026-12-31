@@ -160,6 +160,27 @@ export function disconnect(socketId: string): Room | null {
   return null;
 }
 
+export function leaveOtherLobbies(socketId: string, keepCode?: string): Room[] {
+  const touched: Room[] = [];
+  if (!socketId) return touched;
+  for (const room of [...rooms.values()]) {
+    if (room.phase !== "lobby" || room.code === keepCode) continue;
+    if (!room.players.some((p) => p.socketId === socketId)) continue;
+    room.players = room.players.filter((p) => p.socketId !== socketId);
+    if (!room.players.some((p) => !p.isBot)) {
+      clearBotTimer(room);
+      rooms.delete(room.code);
+      continue;
+    }
+    if (!room.players.some((p) => p.isHost)) {
+      const nextHost = room.players.find((p) => !p.isBot)!;
+      room.players.forEach((p) => (p.isHost = p.id === nextHost.id));
+      room.hostId = nextHost.id;
+    }
+    touched.push(room);
+  }
+  return touched;
+}
 
 // --- game start / character draft ---
 
