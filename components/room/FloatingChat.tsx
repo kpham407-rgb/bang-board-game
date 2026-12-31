@@ -43,8 +43,14 @@ type ChatSocket = {
 };
 
 const STORAGE_KEY = "bang-chat-panel-prefs-v1";
+const MOBILE_MQ =
+  "(max-width: 767px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape)";
 const QUICK_ITEMS = ["👍", "😂", "🎯", "🔥", "GG"];
 const MAX_LOCAL_MSGS = 120;
+
+function isMobileViewport(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(MOBILE_MQ).matches;
+}
 
 function savePrefs(collapsed: boolean, pos: Pos | null) {
   try {
@@ -113,6 +119,7 @@ export default function FloatingChat({
   const [collapsed, setCollapsed] = useState(true);
   const [pos, setPos] = useState<Pos | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [messages, setMessages] = useState<ChatList>([]);
   const [unread, setUnread] = useState(0);
   const [draft, setDraft] = useState("");
@@ -122,11 +129,17 @@ export default function FloatingChat({
   selfPlayerIdRef.current = selfPlayerId;
 
   useEffect(() => {
+    const mobile = isMobileViewport();
+    setIsMobile(mobile);
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { collapsed?: boolean; pos?: Pos | null };
-        if (typeof parsed.collapsed === "boolean") setCollapsed(parsed.collapsed);
+        if (mobile) {
+          setCollapsed(true);
+        } else if (typeof parsed.collapsed === "boolean") {
+          setCollapsed(parsed.collapsed);
+        }
         if (
           parsed.pos &&
           typeof parsed.pos.x === "number" &&
@@ -134,13 +147,16 @@ export default function FloatingChat({
         ) {
           setPos(parsed.pos);
         }
+      } else if (mobile) {
+        setCollapsed(true);
       }
     } catch {
-      // Bỏ qua lỗi đọc localStorage
+      if (mobile) setCollapsed(true);
     }
   }, []);
 
   useEffect(() => {
+    if (isMobile) return;
     const id = requestAnimationFrame(() => {
       setPos((cur) => {
         if (!cur) return cur;
@@ -149,18 +165,33 @@ export default function FloatingChat({
       });
     });
     return () => cancelAnimationFrame(id);
-  }, [collapsed]);
+  }, [collapsed, isMobile]);
 
   useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MQ);
+    const onMq = () => {
+      const mobile = mq.matches;
+      setIsMobile(mobile);
+      if (mobile) {
+        setDragging(false);
+        dragRef.current = null;
+        setCollapsed(true);
+      }
+    };
     const onResize = () => {
+      if (mq.matches) return;
       setPos((cur) => {
         if (!cur) return cur;
         const next = clampPos(cur.x, cur.y, wrapRef.current, collapsedRef.current);
         return next.x === cur.x && next.y === cur.y ? cur : next;
       });
     };
+    mq.addEventListener("change", onMq);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      mq.removeEventListener("change", onMq);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   useEffect(() => {
@@ -223,15 +254,19 @@ export default function FloatingChat({
       setUnread(0);
       shouldStickRef.current = true;
     }
-    savePrefs(next, pos);
+    if (!isMobileViewport()) {
+      savePrefs(next, pos);
+    }
   };
 
   const resetPos = () => {
+    if (isMobileViewport()) return;
     setPos(null);
     savePrefs(collapsed, null);
   };
 
   const startDrag = (e: PointerEvent<HTMLElement>, allowClickToggle: boolean) => {
+    if (isMobileViewport()) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (!allowClickToggle && (e.target as HTMLElement).closest("button")) return;
     const el = wrapRef.current;
@@ -310,20 +345,31 @@ export default function FloatingChat({
     shouldStickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
   };
 
-  const posStyle = pos ? { left: pos.x, top: pos.y, right: "auto" } : undefined;
+  const posStyle = isMobile
+    ? undefined
+    : pos
+    ? { left: pos.x, top: pos.y, right: "auto" }
+    : undefined;
 
   return (
     <div
       ref={wrapRef}
       style={posStyle}
-      className={`tqs-chat-window${collapsed ? " collapsed" : ""}${dragging ? " dragging" : ""}`}
+      className={`tqs-chat-window${collapsed ? " collapsed" : ""}${dragging ? " dragging" : ""}${isMobile ? " mobile" : ""}`}
     >
       {collapsed ? (
         <div
           role="button"
           tabIndex={0}
           className="tqs-chat-pill"
-          title={L(locale, "Bấm để mở chat · giữ để kéo", "Click to open chat · drag to move")}
+          title={
+            isMobile
+              ? L(locale, "Mở chat", "Open chat")
+              : L(locale, "Bấm để mở chat · giữ để kéo", "Click to open chat · drag to move")
+          }
+          onClick={() => {
+            if (isMobile) toggleCollapsed(false);
+          }}
           onPointerDown={(e) => startDrag(e, true)}
           onPointerMove={onDragMove}
           onPointerUp={(e) => endDrag(e, true)}
@@ -343,17 +389,23 @@ export default function FloatingChat({
         <>
           <div
             className="tqs-chat-handle"
-            title={L(locale, "Kéo để di chuyển · nhấn đúp về chỗ cũ", "Drag to move · double-click to reset")}
+            title={
+              isMobile
+                ? L(locale, "Chat phòng", "Room chat")
+                : L(locale, "Kéo để di chuyển · nhấn đúp về chỗ cũ", "Drag to move · double-click to reset")
+            }
             onPointerDown={(e) => startDrag(e, false)}
             onPointerMove={onDragMove}
             onPointerUp={(e) => endDrag(e, false)}
             onPointerCancel={(e) => endDrag(e, false)}
-            onDoubleClick={resetPos}
+            onDoubleClick={() => {
+              if (!isMobile) resetPos();
+            }}
           >
             <span className="tqs-chat-grip" aria-hidden="true">⋮⋮</span>
             <span className="tqs-chat-title">💬 {L(locale, "Chat phòng", "Room chat")}</span>
             <div className="tqs-chat-actions">
-              {pos && (
+              {pos && !isMobile && (
                 <button
                   type="button"
                   className="tqs-chat-btn"
