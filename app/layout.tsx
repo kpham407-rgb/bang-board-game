@@ -17,6 +17,11 @@ const robotoSlab = Roboto_Slab({
 export const metadata: Metadata = {
   title: "Bang!",
   description: "Game bài Viễn Tây Bang! chơi online",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Bang!",
+  },
 };
 
 // The 3D table is touch-driven and full-bleed: pin the scale and cover the notch.
@@ -24,6 +29,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#1a1109",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
