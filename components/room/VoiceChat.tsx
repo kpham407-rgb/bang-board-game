@@ -56,6 +56,14 @@ function rmsLevel(entry: AnalyserEntry): number {
   return Math.sqrt(sum / entry.buf.length);
 }
 
+type AnalyserMap = Map<string, AnalyserEntry>;
+type PcMap = Map<string, RTCPeerConnection>;
+type IceQueueMap = Map<string, RTCIceCandidateInit[]>;
+type AudioElMap = Map<string, HTMLAudioElement>;
+type PeerMap = Map<string, RtcPeer>;
+type StringSet = Set<string>;
+type VolumeMap = Record<string, number>;
+type TimerHandle = ReturnType<typeof setTimeout>;
 export default function VoiceChat({
   code,
   view,
@@ -86,6 +94,7 @@ export default function VoiceChat({
   const [mutedPlayerIds, setMutedPlayerIds] = useState<string[]>([]);
   const [volumes, setVolumes] = useState<Record<string, number>>({});
 
+  const [volumes, setVolumes] = useState<VolumeMap>({});
   const wrapRef = useRef<HTMLDivElement>(null);
   const joinTokenRef = useRef(0);
   const joinedRef = useRef(false);
@@ -96,17 +105,17 @@ export default function VoiceChat({
   const localStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const localAnalyserRef = useRef<AnalyserEntry | null>(null);
-  const remoteAnalysersRef = useRef>(new Map());
-  const pcsRef = useRef>(new Map());
-  const pendingIceRef = useRef>(new Map());
-  const audioElsRef = useRef>(new Map());
-  const peersRef = useRef>(new Map());
-  const mutedIdsRef = useRef<Set<string>>(new Set());
-  const volumesRef = useRef<Record<string, number>>({});
+ const remoteAnalysersRef = useRef<AnalyserMap>(new Map());
+  const pcsRef = useRef<PcMap>(new Map());
+  const pendingIceRef = useRef<IceQueueMap>(new Map());
+  const audioElsRef = useRef<AudioElMap>(new Map());
+  const peersRef = useRef<PeerMap>(new Map());
+  const mutedIdsRef = useRef<StringSet>(new Set());
+  const volumesRef = useRef<VolumeMap>({});
   const micActiveRef = useRef(false);
   const lastPresenceKeyRef = useRef("");
-  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  const noticeTimerRef = useRef<TimerHandle | null>(null);
+  
   selfPlayerIdRef.current = selfPlayerId;
   codeRef.current = code;
 
