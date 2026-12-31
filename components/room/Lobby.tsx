@@ -5,11 +5,14 @@
 // File này chỉ lắp ráp. Ghế nằm ở lobby/SeatGrid.tsx, mỗi luật là một lobby/RuleRow.tsx —
 // trước đây cả ba phần nằm chung một file 160 dòng với ba đoạn văn dài luôn mở, và đoạn
 // văn chiếm nhiều chỗ hơn chính cái bàn.
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PlayerView, ROLE_EMOJI, type EventLevel, MAX_PLAYERS, MIN_PLAYERS } from "@/lib/types";
+import { PlayerView, ROLE_EMOJI, type EventLevel, type Role, MAX_PLAYERS, MIN_PLAYERS } from "@/lib/types";
 import { L, useLocale, roleLabel, eventLevelLabel, missionsOnLabel, dodgeCityOnLabel } from "@/lib/i18n";
 import { SeatGrid } from "./lobby/SeatGrid";
 import { RuleRow } from "./lobby/RuleRow";
+
+const ROLE_ORDER: Role[] = ["sheriff", "deputy", "outlaw", "renegade"];
 
 export function Lobby({
   view,
@@ -19,6 +22,7 @@ export function Lobby({
   onSetEventLevel,
   onSetMissionsOn,
   onSetDodgeCityOn,
+  onSetRoleCounts,
 }: {
   view: PlayerView;
   onStart: () => void;
@@ -27,11 +31,51 @@ export function Lobby({
   onSetEventLevel: (level: EventLevel) => void;
   onSetMissionsOn: (on: boolean) => void;
   onSetDodgeCityOn: (on: boolean) => void;
+  onSetRoleCounts: (counts: Record<Role, number> | null) => void;
 }) {
   const locale = useLocale();
   const n = view.players.length;
   const canStart = view.you.canStart && n >= MIN_PLAYERS && n <= MAX_PLAYERS;
   const host = view.you.isHost;
+
+  const { sheriff, deputy, outlaw, renegade } = view.roleCounts;
+  const [draft, setDraft] = useState<Record<Role, number>>({ sheriff, deputy, outlaw, renegade });
+
+  useEffect(() => {
+    setDraft({ sheriff, deputy, outlaw, renegade });
+  }, [n, sheriff, deputy, outlaw, renegade]);
+
+  const total = draft.sheriff + draft.deputy + draft.outlaw + draft.renegade;
+  const dirty =
+    draft.sheriff !== sheriff ||
+    draft.deputy !== deputy ||
+    draft.outlaw !== outlaw ||
+    draft.renegade !== renegade;
+  const hasOpponent = draft.outlaw + draft.renegade >= 1;
+  const diff = n - total;
+
+  function adjustRole(role: Role, delta: number) {
+    if (role === "sheriff") return;
+    const nextVal = draft[role] + delta;
+    if (nextVal < 0 || nextVal > n - 1) return;
+    const next: Record<Role, number> = { ...draft, [role]: nextVal };
+    setDraft(next);
+    const nextTotal = next.sheriff + next.deputy + next.outlaw + next.renegade;
+    if (nextTotal === n && next.sheriff === 1 && next.outlaw + next.renegade >= 1) {
+      onSetRoleCounts(next);
+    }
+  }
+
+  function cancelDraft() {
+    setDraft({ sheriff, deputy, outlaw, renegade });
+  }
+
+  function resetRoles() {
+    setDraft({ sheriff, deputy, outlaw, renegade });
+    if (view.customRoleSetup) {
+      onSetRoleCounts(null);
+    }
+  }
 
   return (
     <div className="card wide lobby-card">
@@ -46,14 +90,162 @@ export function Lobby({
 
       {view.roleSetup.length > 0 && (
         <>
-          <label style={{ marginTop: 14 }}>{L(locale, `Phân bố vai với ${n} người`, `Roles for ${n} players`)}</label>
-          <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-            {view.roleSetup.map((r) => (
-              <span key={r.role} className="badge">
-                {ROLE_EMOJI[r.role]} {roleLabel(locale, r.role)} ×{r.count}
-              </span>
-            ))}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              flexWrap: "wrap",
+              marginTop: 14,
+              marginBottom: 6,
+            }}
+          >
+            <label style={{ margin: 0 }}>
+              {L(locale, `Phân bố vai với ${n} người`, `Roles for ${n} players`)}
+              {view.customRoleSetup && (
+                <span style={{ opacity: 0.8, fontWeight: 400 }}>
+                  {L(locale, " · Tùy chỉnh", " · Custom")}
+                </span>
+              )}
+            </label>
+            {host && (dirty || view.customRoleSetup) && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                {dirty && (
+                  <button
+                    type="button"
+                    className="rule-more"
+                    style={{ width: "auto", margin: 0 }}
+                    onClick={cancelDraft}
+                  >
+                    {L(locale, "Hủy", "Cancel")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="rule-more"
+                  style={{ width: "auto", margin: 0 }}
+                  onClick={resetRoles}
+                >
+                  {L(locale, "Mặc định", "Default")}
+                </button>
+              </div>
+            )}
           </div>
+
+          {host ? (
+            <>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                  gap: 8,
+                }}
+              >
+                {ROLE_ORDER.map((role) => {
+                  const count = draft[role];
+                  const locked = role === "sheriff";
+                  return (
+                    <div
+                      key={role}
+                      className="badge"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        padding: "6px 10px",
+                      }}
+                    >
+                      <span>
+                        {ROLE_EMOJI[role]} {roleLabel(locale, role)}
+                      </span>
+                      {locked ? (
+                        <span style={{ opacity: 0.75, fontSize: "0.85em", whiteSpace: "nowrap" }}>
+                          ×1 {L(locale, "(cố định)", "(fixed)")}
+                        </span>
+                      ) : (
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                          <button
+                            type="button"
+                            className="ghost"
+                            aria-label={`${roleLabel(locale, role)} -1`}
+                            disabled={count <= 0}
+                            onClick={() => adjustRole(role, -1)}
+                            style={{
+                              width: 28,
+                              minWidth: 28,
+                              height: 26,
+                              padding: 0,
+                              margin: 0,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              lineHeight: 1,
+                            }}
+                          >
+                            −
+                          </button>
+                          <span style={{ minWidth: 18, textAlign: "center", fontWeight: 700 }}>
+                            {count}
+                          </span>
+                          <button
+                            type="button"
+                            className="ghost"
+                            aria-label={`${roleLabel(locale, role)} +1`}
+                            disabled={count >= n - 1}
+                            onClick={() => adjustRole(role, 1)}
+                            style={{
+                              width: 28,
+                              minWidth: 28,
+                              height: 26,
+                              padding: 0,
+                              margin: 0,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              lineHeight: 1,
+                            }}
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {dirty && (
+                <p className="muted" style={{ marginTop: 6, marginBottom: 0, fontSize: "0.88rem" }}>
+                  {!hasOpponent
+                    ? L(
+                        locale,
+                        "Chưa áp dụng: cần ít nhất 1 Tội Phạm hoặc Phản Bội.",
+                        "Not applied: need at least 1 Outlaw or Renegade."
+                      )
+                    : diff > 0
+                    ? L(
+                        locale,
+                        `Chưa áp dụng: đang ${total}/${n}, cần thêm ${diff} vai (đang dùng phân bố đã lưu).`,
+                        `Not applied: ${total}/${n}, add ${diff} more (using saved setup).`
+                      )
+                    : L(
+                        locale,
+                        `Chưa áp dụng: đang ${total}/${n}, cần giảm ${-diff} vai (đang dùng phân bố đã lưu).`,
+                        `Not applied: ${total}/${n}, remove ${-diff} (using saved setup).`
+                      )}
+                </p>
+              )}
+            </>
+          ) : (
+            <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+              {view.roleSetup.map((r) => (
+                <span key={r.role} className="badge">
+                  {ROLE_EMOJI[r.role]} {roleLabel(locale, r.role)} ×{r.count}
+                </span>
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -95,24 +287,4 @@ export function Lobby({
           onToggle={() => onSetMissionsOn(!view.missionsOn)}
           description={L(
             locale,
-            "Mỗi người nhận MỘT nhiệm vụ bí mật, chỉ mình thấy. Mọi nhiệm vụ đều đòi hy sinh thật — chịu trúng đòn khi đang có Missed! trong tay, bỏ trọn một lượt, từ chối uống Beer khi đang thiếu máu… Làm xong thì được thưởng bài và cả bàn biết bạn đã làm gì.",
-            "Everyone gets ONE secret mission, visible only to them. Every mission asks for a real sacrifice — taking a hit while holding a Missed!, spending a whole turn on nothing, refusing a Beer while wounded… Finish it and you draw cards, and the table learns what you did."
-          )}
-        />
-      </div>
-
-      <Link href="/luat" className="quiet-link">
-        {L(locale, "Xem toàn bộ lá bài và nhân vật", "Browse every card and character")}
-      </Link>
-
-      <div style={{ height: 14 }} />
-      {view.you.canStart ? (
-        <button onClick={onStart} disabled={!canStart}>
-          {n < MIN_PLAYERS ? L(locale, `Cần thêm ${MIN_PLAYERS - n} người`, `Need ${MIN_PLAYERS - n} more`) : L(locale, "Bắt đầu ván", "Start game")}
-        </button>
-      ) : (
-        <p className="muted">{L(locale, "Đang chờ chủ bàn bắt đầu…", "Waiting for the host to start…")}</p>
-      )}
-    </div>
-  );
-}
+            "Mỗi người nhận MỘT nhiệm vụ bí mật, chỉ mình thấy. Mọi nhiệm vụ đều đòi hy sinh thật — chịu trúng đòn khi đang có Missed! trong tay, bỏ trọn một lượt, từ chối uống Beer khi đang thiếu máu… Làm xong thì được thưởng bài và cả
