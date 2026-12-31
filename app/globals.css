@@ -3428,12 +3428,186 @@ button.rule-toggle:hover:not(.on) {
 }
 
 
+/* Kích thước mặc định của CharacterFace (giữ nguyên cho màn chọn tướng & popup) */
+.pcard.pc-char-card {
+  width: 168px;
+  height: 226px;
+}
+
+.pcard.pc-char-card .pc-char-name {
+  font-size: 0.72rem;
+}
+
+.pcard.pc-char-card .pc-char-center {
+  height: 132px;
+  flex: 0 0 auto;
+}
+
+.pcard.pc-char-card .pc-char-desc {
+  display: block;
+  -webkit-line-clamp: unset;
+  font-size: 0.58rem;
+  line-height: 1.32;
+  padding: 5px 4px 4px;
+  flex: 1 1 auto;
+}
+
 /* ═══ Tối ưu giao diện điện thoại (dọc & ngang) ════════════════════════════ */
 
-/* Thiết bị cảm ứng: tắt khung hover mô tả tướng (bấm vào người chơi đã mở modal đầy đủ) */
-@media (hover: none) and (max-width: 960px) {
+/* Thiết bị cảm ứng / màn nhỏ: tắt hover mô tả tướng (chạm vào để mở modal đầy đủ) */
+@media (hover: none) and (max-width: 960px), (hover: none) and (max-height: 520px) {
   .tqs-hover-panel {
     display: none !important;
+  }
+}
+
+/* Quy tắc dùng chung cho cả điện thoại dọc & ngang */
+@media (max-width: 767px) and (orientation: portrait),
+       (max-height: 520px) and (orientation: landscape) {
+  /* Xóa viền gỗ + tim chồng + chữ mô tả trong khung ảnh nhỏ để hiện trọn khuôn mặt */
+  .tqs-seat-portrait .pcard,
+  .tqs-self-portrait .pcard {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 5px !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .tqs-seat-portrait .pc-frame,
+  .tqs-self-portrait .pc-frame {
+    padding: 0 !important;
+    border-radius: 5px !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .tqs-seat-portrait .pc-name,
+  .tqs-seat-portrait .pc-desc,
+  .tqs-seat-portrait .pc-lives,
+  .tqs-self-portrait .pc-name,
+  .tqs-self-portrait .pc-desc,
+  .tqs-self-portrait .pc-lives {
+    display: none !important;
+  }
+
+  .tqs-seat-portrait .pc-center,
+  .tqs-self-portrait .pc-center {
+    height: 100% !important;
+    flex: 1 1 auto !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+  }
+
+  .tqs-seat-portrait .pc-art-full,
+  .tqs-self-portrait .pc-art-full {
+    object-position: 50% 15% !important;
+  }
+
+  /* Đưa Voice gọn lên góc phải trên thanh topbar */
+  .voice-dock.floating {
+    position: fixed !important;
+    top: 3px !important;
+    right: calc(6px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 72 !important;
+  }
+
+  .voice-pills {
+    gap: 3px !important;
+  }
+
+  .voice-btn {
+    height: 24px !important;
+    padding: 0 7px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .voice-btn.tts,
+  .voice-btn.caret {
+    padding: 0 6px !important;
+  }
+
+  .voice-label {
+    display: none !important;
+  }
+
+  .voice-popover {
+    top: calc(100% + 6px) !important;
+    bottom: auto !important;
+    right: 0 !important;
+    left: auto !important;
+    width: min(292px, calc(100vw - 16px)) !important;
+    max-height: calc(100dvh - 46px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .voice-toast {
+    top: calc(100% + 6px) !important;
+    bottom: auto !important;
+    right: 0 !important;
+    left: auto !important;
+  }
+
+  /* Khóa chặt vị trí Chat & Lịch sử (chặn inline style từ localStorage máy tính) */
+  .tqs-log-grip,
+  .tqs-chat-grip {
+    display: none !important;
+  }
+
+  .tqs-log-window.collapsed,
+  .tqs-chat-window.collapsed {
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 66 !important;
+  }
+
+  .tqs-log-window.collapsed .tqs-log-pill,
+  .tqs-chat-window.collapsed .tqs-chat-pill {
+    height: 24px !important;
+    padding: 0 9px !important;
+    font-size: 0.7rem !important;
+    gap: 4px !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+
+  .tqs-log-window:not(.collapsed),
+  .tqs-chat-window:not(.collapsed) {
+    position: fixed !important;
+    right: calc(6px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: min(300px, calc(100vw - 12px)) !important;
+    max-height: calc(100dvh - 44px) !important;
+    z-index: 98 !important;
+  }
+
+  .tqs-log-window:not(.collapsed) .tqs-log-body {
+    max-height: calc(100dvh - 84px) !important;
+  }
+
+  .tqs-chat-window:not(.collapsed) .tqs-chat-list {
+    height: auto !important;
+    min-height: 70px !important;
+    max-height: calc(100dvh - 160px) !important;
+  }
+
+  /* Tắt hiệu ứng phóng hover dính trên cảm ứng */
+  .tqs-discard-card:hover,
+  .tqs-seat:hover,
+  .tqs-self-portrait:hover,
+  .tqs-hand-item .pc-click:hover {
+    transform: none !important;
+  }
+
+  .tqs-chips-dock > * {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
   }
 }
 
@@ -3447,16 +3621,18 @@ button.rule-toggle:hover:not(.on) {
     overflow: hidden !important;
   }
 
-  /* Thanh thông tin trên cùng: chừa khoảng bên trái cho nút Cài đặt/Phòng chờ */
   .tqs-topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
     min-height: 36px !important;
     height: 36px !important;
-    padding: 0 8px 0 46px !important;
-    gap: 6px !important;
+    padding: 0 112px 0 42px !important;
     font-size: 0.72rem !important;
   }
 
   .tqs-topbar-spacer,
+  .tqs-topbar-right,
   .tqs-room-chip {
     display: none !important;
   }
@@ -3464,6 +3640,8 @@ button.rule-toggle:hover:not(.on) {
   .tqs-topbar-center {
     flex: 1 1 auto !important;
     min-width: 0 !important;
+    gap: 6px !important;
+    font-size: 0.74rem !important;
     overflow: hidden !important;
     white-space: nowrap !important;
     text-overflow: ellipsis !important;
@@ -3471,22 +3649,29 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-hud-topleft {
-    top: 4px !important;
+    top: 5px !important;
     left: 6px !important;
     gap: 4px !important;
+    z-index: 70 !important;
   }
 
   .tqs-hud-topleft button {
     padding: 3px 6px !important;
-    font-size: 0.72rem !important;
+    font-size: 0.74rem !important;
+    height: 26px !important;
   }
 
-  /* Dải chip Sự kiện / Nhiệm vụ / Đoán xếp ngang 1 hàng, cuộn ngang được */
+  .voice-dock.floating {
+    top: 6px !important;
+  }
+
+  /* Hàng chip Sự kiện / Nhiệm vụ / Đoán + nút Chat & Lịch sử */
   .tqs-chips-dock {
     position: fixed !important;
-    top: 38px !important;
+    top: 40px !important;
     left: 6px !important;
-    right: 92px !important;
+    right: 176px !important;
+    height: 24px !important;
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -3495,24 +3680,28 @@ button.rule-toggle:hover:not(.on) {
     max-width: none !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
+    scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     transform: none !important;
     z-index: 48 !important;
   }
 
-  /* Nút Chat thu gọn đặt sát mép phải cùng hàng với dải chip */
   .tqs-chat-window.collapsed {
-    top: 38px !important;
+    top: 40px !important;
+    right: 102px !important;
+  }
+
+  .tqs-log-window.collapsed {
+    top: 40px !important;
     right: 6px !important;
-    z-index: 66 !important;
   }
 
-  .tqs-chat-window.collapsed .tqs-chat-pill {
-    padding: 4px 9px !important;
-    font-size: 0.76rem !important;
+  .tqs-log-window:not(.collapsed),
+  .tqs-chat-window:not(.collapsed) {
+    top: 40px !important;
   }
 
-  /* Bỏ chia 3 cột hẹp → gom về lưới 2 cột cuộn dọc, vùng rút/bỏ trải ngang phía trên */
+  /* Lưới 2 cột đối thủ cuộn dọc, chồng rút/bỏ trải ngang ở đầu */
   .tqs-arena {
     flex: 1 1 auto !important;
     min-height: 0 !important;
@@ -3520,7 +3709,7 @@ button.rule-toggle:hover:not(.on) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 6px !important;
     align-content: start !important;
-    padding: 76px 6px calc(190px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 72px 6px calc(194px + env(safe-area-inset-bottom, 0px)) !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
@@ -3533,7 +3722,6 @@ button.rule-toggle:hover:not(.on) {
     display: contents !important;
   }
 
-  /* Khu vực chồng bài rút / chồng bỏ nằm full chiều ngang ở đầu lưới */
   .tqs-playfield {
     grid-column: 1 / -1 !important;
     order: -1 !important;
@@ -3543,7 +3731,7 @@ button.rule-toggle:hover:not(.on) {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    gap: 4px !important;
+    gap: 5px !important;
   }
 
   .tqs-piles {
@@ -3555,34 +3743,67 @@ button.rule-toggle:hover:not(.on) {
 
   .tqs-deck {
     width: 70px !important;
-    height: 100px !important;
+    height: 98px !important;
     flex: 0 0 70px !important;
+    gap: 3px !important;
+  }
+
+  .tqs-deck-star {
+    font-size: 1.5rem !important;
+  }
+
+  .tqs-deck-count {
+    font-size: 1.1rem !important;
+  }
+
+  .tqs-deck-cta {
+    font-size: 0.62rem !important;
+    padding: 2px 6px !important;
   }
 
   .tqs-discard-card {
-    width: 71px !important;
-    height: 102px !important;
+    width: 72px !important;
+    height: 98px !important;
     position: relative !important;
   }
 
-  .tqs-discard-card .pcard {
-    transform: scale(0.68) !important;
-    transform-origin: top left !important;
+  .tqs-discard-card .pcard-md {
+    width: 72px !important;
+    height: 98px !important;
+    padding: 3px !important;
+    transform: none !important;
+  }
+
+  .tqs-discard-card .pc-frame {
+    padding: 2px !important;
+  }
+
+  .tqs-discard-card .pc-desc {
+    display: none !important;
+  }
+
+  .tqs-discard-card .pc-name {
+    font-size: 0.54rem !important;
+  }
+
+  .tqs-discard-card .pc-corner {
+    font-size: 0.78rem !important;
   }
 
   .tqs-discard-empty {
     width: 70px !important;
-    height: 100px !important;
+    height: 98px !important;
+    font-size: 0.75rem !important;
   }
 
   .tqs-last-action {
-    font-size: 0.75rem !important;
+    font-size: 0.74rem !important;
     padding: 3px 10px !important;
     max-width: 100% !important;
     text-align: center !important;
   }
 
-  /* Thẻ đối thủ vừa vặn trong 2 cột */
+  /* Thẻ đối thủ vừa vặn 2 cột */
   .tqs-seat {
     order: 1 !important;
     width: 100% !important;
@@ -3596,51 +3817,69 @@ button.rule-toggle:hover:not(.on) {
     gap: 4px !important;
   }
 
+  .tqs-role-tag {
+    font-size: 0.68rem !important;
+    padding: 1px 5px !important;
+  }
+
   .tqs-seat-name {
     min-width: 0 !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
-    font-size: 0.78rem !important;
+    font-size: 0.76rem !important;
   }
 
   .tqs-seat-body {
+    height: 76px !important;
     gap: 5px !important;
   }
 
   .tqs-seat-portrait {
-    max-height: 82px !important;
-    overflow: hidden !important;
+    height: 76px !important;
+    border-radius: 5px !important;
+  }
+
+  .tqs-hp-col {
+    width: 12px !important;
+    gap: 4px !important;
+    justify-content: center !important;
+  }
+
+  .tqs-hp-dot {
+    width: 9px !important;
+    height: 9px !important;
   }
 
   .tqs-hand-pill,
   .tqs-dist-pill {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
-    font-size: 0.72rem !important;
-    padding: 2px 6px !important;
+    font-size: 0.7rem !important;
+    padding: 1px 6px !important;
   }
 
   .tqs-equip-mini {
-    font-size: 0.7rem !important;
+    font-size: 0.68rem !important;
     padding: 2px 5px !important;
   }
 
-  /* Thanh thông tin + trang bị của bạn đặt gọn ngay trên hàng bài */
+  /* Thanh thông tin cá nhân đặt ngay trên hàng bài (reset min-height: 176px cũ) */
   .tqs-bottom-dock {
     position: fixed !important;
     left: 0 !important;
     right: 0 !important;
     bottom: calc(114px + env(safe-area-inset-bottom, 0px)) !important;
     height: 64px !important;
+    min-height: 0 !important;
     padding: 4px 6px !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 6px !important;
-    background: rgba(18, 12, 7, 0.95) !important;
-    border-top: 1px solid rgba(206, 160, 88, 0.38) !important;
-    z-index: 58 !important;
+    background: rgba(18, 12, 7, 0.96) !important;
+    border-top: 1px solid rgba(206, 160, 88, 0.42) !important;
+    z-index: 55 !important;
   }
 
   .tqs-hand-space,
@@ -3663,47 +3902,53 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-self-portrait {
-    width: 40px !important;
-    height: 52px !important;
-    flex: 0 0 40px !important;
-    overflow: hidden !important;
-    border-radius: 6px !important;
+    width: 44px !important;
+    height: 54px !important;
+    flex: 0 0 44px !important;
+    border-radius: 5px !important;
   }
 
   .tqs-self-meta {
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
     gap: 2px !important;
   }
 
   .tqs-self-role {
-    font-size: 0.72rem !important;
+    font-size: 0.68rem !important;
     padding: 1px 6px !important;
     width: fit-content !important;
   }
 
   .tqs-self-hp {
-    font-size: 0.72rem !important;
+    font-size: 0.68rem !important;
     gap: 4px !important;
   }
 
   .tqs-stats-grid {
     display: flex !important;
     flex-wrap: nowrap !important;
-    gap: 7px !important;
-    font-size: 0.68rem !important;
+    gap: 6px !important;
     overflow-x: auto !important;
+    scrollbar-width: none;
   }
 
   .tqs-stats-grid > div {
-    display: flex !important;
-    align-items: center !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
     gap: 3px !important;
     padding: 0 !important;
+    border: none !important;
     background: transparent !important;
     white-space: nowrap !important;
+  }
+
+  .tqs-stats-grid small {
+    font-size: 0.62rem !important;
+  }
+
+  .tqs-stats-grid strong {
+    font-size: 0.7rem !important;
   }
 
   .tqs-self-equip {
@@ -3729,10 +3974,10 @@ button.rule-toggle:hover:not(.on) {
     max-width: 112px !important;
     min-height: 28px !important;
     padding: 3px 6px !important;
-    font-size: 0.7rem !important;
+    font-size: 0.68rem !important;
   }
 
-  /* Hàng bài trên tay: thu nhỏ tỷ lệ 0.68 (vừa 5 lá, nhiều hơn tự cuộn ngang) */
+  /* Hàng bài trên tay dạng native sắc nét (ẩn mô tả nhỏ, cuộn ngang mượt) */
   .tqs-hand-dock {
     position: fixed !important;
     left: 0 !important;
@@ -3751,43 +3996,81 @@ button.rule-toggle:hover:not(.on) {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch;
-    background: rgba(16, 11, 7, 0.97) !important;
-    border-top: 1px solid rgba(206, 160, 88, 0.42) !important;
+    pointer-events: auto !important;
+    background: rgba(16, 11, 7, 0.98) !important;
+    border-top: 1px solid rgba(206, 160, 88, 0.45) !important;
     z-index: 60 !important;
   }
 
   .tqs-hand-item {
-    flex: 0 0 71px !important;
-    width: 71px !important;
+    flex: 0 0 72px !important;
+    width: 72px !important;
     height: 102px !important;
     margin: 0 !important;
     position: relative !important;
   }
 
   .tqs-hand-item > div {
-    width: 71px !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .tqs-hand-dock .pcard-md {
+    width: 72px !important;
     height: 102px !important;
+    padding: 3px !important;
+    transform: none !important;
   }
 
-  .tqs-hand-item .pcard {
-    transform: scale(0.68) !important;
-    transform-origin: top left !important;
+  .tqs-hand-dock .pc-frame {
+    padding: 2px !important;
   }
 
-  /* Nút hành động lượt (Rút / Kết thúc) nổi gọn ngay trên thanh nhân vật */
+  .tqs-hand-dock .pc-name {
+    font-size: 0.54rem !important;
+    line-height: 1.06 !important;
+  }
+
+  .tqs-hand-dock .pc-name-long {
+    font-size: 0.46rem !important;
+    letter-spacing: 0 !important;
+  }
+
+  .tqs-hand-dock .pc-desc {
+    display: none !important;
+  }
+
+  .tqs-hand-dock .pc-corner {
+    font-size: 0.8rem !important;
+    padding: 1px 1px 0 !important;
+  }
+
+  .tqs-hand-dock .pc-range {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 0.62rem !important;
+  }
+
   .tqs-turn-dock {
     position: fixed !important;
     left: 6px !important;
     right: 6px !important;
-    bottom: calc(182px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(184px + env(safe-area-inset-bottom, 0px)) !important;
     width: auto !important;
     max-width: none !important;
+    padding: 6px 8px !important;
+    font-size: 0.78rem !important;
     z-index: 64 !important;
   }
 
   .tqs-banner {
-    bottom: calc(230px + env(safe-area-inset-bottom, 0px)) !important;
-    font-size: 0.78rem !important;
+    top: auto !important;
+    bottom: calc(236px + env(safe-area-inset-bottom, 0px)) !important;
+    width: max-content !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 6px 12px !important;
+    font-size: 0.76rem !important;
+    z-index: 65 !important;
   }
 }
 
@@ -3801,34 +4084,54 @@ button.rule-toggle:hover:not(.on) {
     overflow: hidden !important;
   }
 
+  /* Dải 1: Thanh trên cùng gọn 30px (Cài đặt | Thông số ván | Voice icon) */
   .tqs-topbar {
-    min-height: 28px !important;
-    height: 28px !important;
-    padding: 0 8px 0 46px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 0 calc(108px + env(safe-area-inset-right, 0px)) 0 calc(40px + env(safe-area-inset-left, 0px)) !important;
     font-size: 0.7rem !important;
   }
 
-  .tqs-topbar-spacer {
+  .tqs-topbar-spacer,
+  .tqs-topbar-right,
+  .tqs-room-chip {
     display: none !important;
   }
 
+  .tqs-topbar-center {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    font-size: 0.72rem !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    justify-content: flex-start !important;
+  }
+
   .tqs-hud-topleft {
-    top: 2px !important;
-    left: 6px !important;
+    top: 3px !important;
+    left: calc(6px + env(safe-area-inset-left, 0px)) !important;
     gap: 4px !important;
+    z-index: 70 !important;
   }
 
   .tqs-hud-topleft button {
     padding: 2px 6px !important;
-    font-size: 0.7rem !important;
+    height: 24px !important;
+    font-size: 0.72rem !important;
   }
 
-  /* Dải chip trải ngang bên trái dưới topbar, chừa góc phải cho Chat & Lịch sử */
+  /* Dải chip Sự kiện / Nhiệm vụ / Đoán + nút Chat & Lịch sử cố định cùng hàng */
   .tqs-chips-dock {
     position: fixed !important;
-    top: 30px !important;
-    left: 6px !important;
-    right: 176px !important;
+    top: 32px !important;
+    left: calc(6px + env(safe-area-inset-left, 0px)) !important;
+    right: calc(176px + env(safe-area-inset-right, 0px)) !important;
+    height: 24px !important;
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -3836,31 +4139,38 @@ button.rule-toggle:hover:not(.on) {
     gap: 4px !important;
     max-width: none !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
     transform: none !important;
     z-index: 48 !important;
   }
 
   .tqs-chat-window.collapsed {
-    top: 30px !important;
-    right: 92px !important;
-    z-index: 66 !important;
+    top: 32px !important;
+    right: calc(102px + env(safe-area-inset-right, 0px)) !important;
   }
 
-  .tqs-chat-window.collapsed .tqs-chat-pill {
-    padding: 3px 8px !important;
-    font-size: 0.74rem !important;
+  .tqs-log-window.collapsed {
+    top: 32px !important;
+    right: calc(6px + env(safe-area-inset-right, 0px)) !important;
   }
 
-  /* Toàn bộ đối thủ xếp 1 hàng ngang gọn gàng, cuộn ngang khi đông người */
+  .tqs-log-window:not(.collapsed),
+  .tqs-chat-window:not(.collapsed) {
+    top: 32px !important;
+  }
+
+  /* Dải 2: Hàng đối thủ 1 dòng ngang, thấy rõ mặt tướng & icon trang bị */
   .tqs-arena {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     display: flex !important;
     flex-direction: row !important;
-    align-items: flex-start !important;
+    align-items: center !important;
     justify-content: safe center !important;
     gap: 5px !important;
-    padding: 60px 6px 168px !important;
+    padding: 60px calc(6px + env(safe-area-inset-right, 0px)) calc(154px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px)) !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch;
@@ -3874,10 +4184,10 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-seat {
-    flex: 0 0 116px !important;
-    width: 116px !important;
-    max-height: 92px !important;
-    padding: 4px 5px !important;
+    flex: 0 0 106px !important;
+    width: 106px !important;
+    max-height: 116px !important;
+    padding: 3px 4px !important;
     gap: 2px !important;
     overflow: hidden !important;
   }
@@ -3886,69 +4196,93 @@ button.rule-toggle:hover:not(.on) {
     gap: 3px !important;
   }
 
+  .tqs-role-tag {
+    font-size: 0.6rem !important;
+    padding: 1px 4px !important;
+    max-width: 44px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
   .tqs-seat-name {
     min-width: 0 !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
-    font-size: 0.7rem !important;
+    font-size: 0.68rem !important;
   }
 
   .tqs-seat-body {
-    height: 46px !important;
-    gap: 4px !important;
+    height: 50px !important;
+    gap: 3px !important;
   }
 
   .tqs-seat-portrait {
-    height: 46px !important;
-    max-height: 46px !important;
-    overflow: hidden !important;
+    height: 50px !important;
+    border-radius: 5px !important;
+  }
+
+  .tqs-hp-col {
+    width: 10px !important;
+    gap: 2px !important;
+    padding-top: 0 !important;
+    justify-content: center !important;
+  }
+
+  .tqs-hp-dot {
+    width: 7px !important;
+    height: 7px !important;
+    border-width: 1px !important;
   }
 
   .tqs-seat-meta-row {
-    gap: 4px !important;
+    gap: 3px !important;
   }
 
   .tqs-hand-pill,
   .tqs-dist-pill {
-    font-size: 0.65rem !important;
+    font-size: 0.62rem !important;
     padding: 1px 4px !important;
     white-space: nowrap !important;
   }
 
-  /* Ẩn chữ tên trang bị trên ghế nhỏ để khỏi tràn, bấm vào người chơi xem đủ */
   .tqs-equip-mini-list {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     gap: 2px !important;
-    overflow: hidden !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
   }
 
   .tqs-equip-mini {
-    padding: 0 3px !important;
-    font-size: 0.68rem !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
+    padding: 1px 3px !important;
+    font-size: 0.62rem !important;
+    line-height: 1.1 !important;
   }
 
   .tqs-seat .tqs-equip-text {
     display: none !important;
   }
 
-  /* Chồng bài rút / chồng bỏ chuyển thành 1 dải ngang mỏng nằm giữa ghế và tay bài */
+  /* Thanh giữa: Chồng rút + lá bỏ + diễn biến (bên trái) | Hành động lượt (bên phải) */
   .tqs-playfield {
     position: fixed !important;
-    left: 6px !important;
-    right: 170px !important;
-    bottom: 98px !important;
-    height: 66px !important;
+    left: calc(6px + env(safe-area-inset-left, 0px)) !important;
+    right: calc(170px + env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 56px !important;
     min-height: 0 !important;
-    padding: 2px 10px !important;
+    padding: 2px 8px !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 12px !important;
-    background: rgba(18, 12, 7, 0.58) !important;
+    gap: 10px !important;
+    background: rgba(18, 12, 7, 0.78) !important;
+    border: 1px solid rgba(190, 148, 82, 0.32) !important;
     border-radius: 8px !important;
     z-index: 42 !important;
   }
@@ -3957,32 +4291,58 @@ button.rule-toggle:hover:not(.on) {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 7px !important;
     flex: 0 0 auto !important;
   }
 
   .tqs-deck {
-    width: 44px !important;
-    height: 58px !important;
-    flex: 0 0 44px !important;
-    font-size: 0.72rem !important;
+    width: 38px !important;
+    height: 50px !important;
+    flex: 0 0 38px !important;
+    gap: 1px !important;
+    border-width: 1.5px !important;
+    font-size: 0.7rem !important;
+  }
+
+  .tqs-deck-star {
+    font-size: 0.88rem !important;
+    line-height: 1 !important;
+  }
+
+  .tqs-deck-count {
+    font-size: 0.84rem !important;
+    line-height: 1 !important;
+  }
+
+  .tqs-deck-cta {
+    font-size: 0.48rem !important;
+    padding: 1px 3px !important;
+    letter-spacing: 0 !important;
   }
 
   .tqs-discard-card {
-    width: 44px !important;
-    height: 62px !important;
+    width: 36px !important;
+    height: 50px !important;
+    flex: 0 0 36px !important;
+    overflow: hidden !important;
     position: relative !important;
   }
 
-  .tqs-discard-card .pcard {
-    transform: scale(0.41) !important;
+  .tqs-discard-card .pcard-md {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 104px !important;
+    height: 150px !important;
+    transform: scale(0.33) !important;
     transform-origin: top left !important;
   }
 
   .tqs-discard-empty {
-    width: 44px !important;
-    height: 58px !important;
-    font-size: 0.64rem !important;
+    width: 36px !important;
+    height: 50px !important;
+    font-size: 0.58rem !important;
+    text-align: center !important;
   }
 
   .tqs-pile-label {
@@ -3990,29 +4350,53 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-last-action {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    text-align: left !important;
     font-size: 0.72rem !important;
-    padding: 3px 8px !important;
+    padding: 4px 10px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    min-width: 0 !important;
   }
 
-  /* Đáy màn hình gộp chung 1 hàng duy nhất (cao 94px): Hồ sơ | Tay bài | Trang bị */
+  .tqs-turn-dock {
+    position: fixed !important;
+    right: calc(6px + env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 158px !important;
+    max-width: 158px !important;
+    max-height: 56px !important;
+    padding: 4px 6px !important;
+    gap: 3px !important;
+    font-size: 0.68rem !important;
+    line-height: 1.2 !important;
+    overflow-y: auto !important;
+    z-index: 64 !important;
+  }
+
+  .tqs-turn-dock button {
+    padding: 4px 8px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* Dải 3: Đáy 92px (reset min-height: 176px cũ): Hồ sơ | Tay bài | Trang bị */
   .tqs-bottom-dock {
     position: fixed !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
-    height: 94px !important;
-    padding: 4px 6px !important;
+    height: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 0 !important;
+    padding: 4px calc(6px + env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px)) !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 6px !important;
-    background: rgba(16, 11, 7, 0.96) !important;
-    border-top: 1px solid rgba(206, 160, 88, 0.42) !important;
+    background: rgba(16, 11, 7, 0.97) !important;
+    border-top: 1px solid rgba(206, 160, 88, 0.48) !important;
     z-index: 55 !important;
   }
 
@@ -4022,11 +4406,11 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-self-panel {
-    flex: 0 0 176px !important;
-    width: 176px !important;
-    height: 84px !important;
+    flex: 0 0 186px !important;
+    width: 186px !important;
+    height: 82px !important;
     padding: 0 !important;
-    gap: 5px !important;
+    gap: 6px !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
@@ -4035,11 +4419,10 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-self-portrait {
-    width: 48px !important;
-    height: 68px !important;
-    flex: 0 0 48px !important;
-    overflow: hidden !important;
-    border-radius: 6px !important;
+    width: 54px !important;
+    height: 78px !important;
+    flex: 0 0 54px !important;
+    border-radius: 5px !important;
   }
 
   .tqs-self-meta {
@@ -4049,17 +4432,44 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-self-role {
-    font-size: 0.7rem !important;
-    padding: 1px 5px !important;
+    font-size: 0.66rem !important;
+    padding: 1px 6px !important;
+    line-height: 1.2 !important;
   }
 
   .tqs-self-hp {
-    font-size: 0.7rem !important;
+    font-size: 0.66rem !important;
+    gap: 4px !important;
+    line-height: 1.1 !important;
   }
 
   .tqs-stats-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 2px 3px !important;
+  }
+
+  .tqs-stats-grid > div {
+    padding: 2px 4px !important;
+    border-radius: 4px !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
     gap: 2px !important;
-    font-size: 0.64rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .tqs-stats-grid small {
+    font-size: 0.56rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .tqs-stats-grid strong {
+    font-size: 0.66rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .tqs-hand-space {
@@ -4067,33 +4477,33 @@ button.rule-toggle:hover:not(.on) {
   }
 
   .tqs-self-equip {
-    flex: 0 0 124px !important;
-    width: 124px !important;
-    height: 84px !important;
-    padding: 0 !important;
+    flex: 0 0 106px !important;
+    width: 106px !important;
+    height: 82px !important;
+    padding: 0 0 0 6px !important;
+    border-left: 1px solid rgba(120, 92, 52, 0.4) !important;
     overflow-y: auto !important;
     background: transparent !important;
-    border: none !important;
   }
 
   .tqs-equip-title {
-    font-size: 0.66rem !important;
+    font-size: 0.62rem !important;
     margin-bottom: 2px !important;
   }
 
   .tqs-equip-slot {
-    font-size: 0.66rem !important;
+    font-size: 0.64rem !important;
     padding: 2px 5px !important;
     min-height: 22px !important;
   }
 
-  /* Tay bài đặt gọn ở khoảng giữa Hồ sơ và Trang bị, thu tỷ lệ 0.56 (hiện 7–8 lá) */
+  /* Hàng bài trên tay: native sắc nét, bỏ scale() để chữ/chất bài rõ và dễ chạm */
   .tqs-hand-dock {
     position: fixed !important;
-    left: 186px !important;
-    right: 134px !important;
-    bottom: 0 !important;
-    height: 94px !important;
+    left: calc(198px + env(safe-area-inset-left, 0px)) !important;
+    right: calc(118px + env(safe-area-inset-right, 0px)) !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    height: 92px !important;
     width: auto !important;
     max-width: none !important;
     transform: none !important;
@@ -4106,39 +4516,77 @@ button.rule-toggle:hover:not(.on) {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch;
+    pointer-events: auto !important;
     background: transparent !important;
     border: none !important;
     z-index: 60 !important;
   }
 
   .tqs-hand-item {
-    flex: 0 0 58px !important;
-    width: 58px !important;
+    flex: 0 0 62px !important;
+    width: 62px !important;
     height: 84px !important;
     margin: 0 !important;
     position: relative !important;
   }
 
   .tqs-hand-item > div {
-    width: 58px !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .tqs-hand-dock .pcard-md {
+    width: 62px !important;
     height: 84px !important;
+    padding: 3px !important;
+    transform: none !important;
   }
 
-  .tqs-hand-item .pcard {
-    transform: scale(0.56) !important;
-    transform-origin: top left !important;
+  .tqs-hand-dock .pc-frame {
+    padding: 2px !important;
   }
 
-  .tqs-turn-dock {
-    position: fixed !important;
-    right: 6px !important;
-    bottom: 100px !important;
-    max-width: 158px !important;
-    z-index: 64 !important;
+  .tqs-hand-dock .pc-name {
+    font-size: 0.48rem !important;
+    line-height: 1.04 !important;
+    margin-bottom: 1px !important;
+    padding: 0 1px 1px !important;
+  }
+
+  .tqs-hand-dock .pc-name-long {
+    font-size: 0.42rem !important;
+    letter-spacing: 0 !important;
+  }
+
+  .tqs-hand-dock .pc-name-mid {
+    font-size: 0.45rem !important;
+    letter-spacing: 0 !important;
+  }
+
+  .tqs-hand-dock .pc-desc {
+    display: none !important;
+  }
+
+  .tqs-hand-dock .pc-corner {
+    font-size: 0.72rem !important;
+    line-height: 1 !important;
+    padding: 1px 1px 0 !important;
+  }
+
+  .tqs-hand-dock .pc-range {
+    width: 15px !important;
+    height: 15px !important;
+    font-size: 0.58rem !important;
+    border-width: 1px !important;
   }
 
   .tqs-banner {
-    bottom: 168px !important;
-    font-size: 0.74rem !important;
+    top: auto !important;
+    bottom: calc(156px + env(safe-area-inset-bottom, 0px)) !important;
+    width: max-content !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 5px 12px !important;
+    font-size: 0.72rem !important;
+    z-index: 65 !important;
   }
 }
