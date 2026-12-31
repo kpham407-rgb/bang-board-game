@@ -4634,3 +4634,78 @@ button.rule-toggle:hover:not(.on) {
     max-height: calc(100dvh - 42px - env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+
+/* ═══ Sửa chồng chéo thanh topbar trên điện thoại xoay ngang ═════════════ */
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .tqs-hud-topleft {
+    top: calc(4px + env(safe-area-inset-top, 0px)) !important;
+    left: calc(8px + env(safe-area-inset-left, 0px)) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    height: 24px !important;
+    z-index: 60 !important;
+  }
+
+  .tqs-hud-topleft > span {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tqs-hud-topleft button {
+    height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 0.7rem !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px;
+    border-radius: 6px !important;
+    background: rgba(18, 13, 9, 0.88) !important;
+    border: 1px solid rgba(224, 169, 85, 0.35) !important;
+  }
+
+  .tqs-topbar {
+    height: 32px !important;
+    min-height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding-left: calc(148px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(116px + env(safe-area-inset-right, 0px)) !important;
+    box-sizing: border-box !important;
+    gap: 0 !important;
+  }
+
+  .tqs-topbar-spacer,
+  .tqs-topbar-right {
+    display: none !important;
+  }
+
+  .tqs-topbar-center {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+  }
+
+  .tqs-topbar-center > span {
+    flex-shrink: 0;
+  }
+
+  .tqs-topbar-center .tqs-turn-pill {
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+    max-width: 140px;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
