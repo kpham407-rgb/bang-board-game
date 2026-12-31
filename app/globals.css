@@ -2633,3 +2633,166 @@ button.rule-toggle:hover:not(.on) {
     display: none;
   }
 }
+
+
+/* ═══ Khung Lịch sử kéo thả & thu nhỏ ══════════════════════════════════════ */
+
+.tqs-log-window {
+  position: fixed;
+  z-index: 64;
+  width: 268px;
+  border-radius: 10px;
+  background: rgba(16, 12, 8, 0.92);
+  border: 1px solid rgba(206, 160, 88, 0.62);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62);
+  color: #f3e6cb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.tqs-log-window.collapsed {
+  width: auto;
+  border-radius: 999px;
+}
+
+.tqs-log-window.dragging {
+  opacity: 0.94;
+  border-color: #ffd670;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78), 0 0 0 2px rgba(255, 214, 112, 0.35);
+}
+
+.tqs-log-handle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 10px;
+  background: linear-gradient(180deg, rgba(64, 46, 26, 0.95), rgba(38, 26, 15, 0.95));
+  border-bottom: 1px solid rgba(190, 148, 82, 0.42);
+  cursor: grab;
+  touch-action: none;
+}
+
+.tqs-log-window.dragging .tqs-log-handle,
+.tqs-log-window.dragging .tqs-log-pill {
+  cursor: grabbing;
+}
+
+.tqs-log-grip {
+  color: rgba(235, 200, 134, 0.65);
+  font-size: 0.9rem;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.tqs-log-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffe2a4;
+}
+
+.tqs-log-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tqs-log-btn {
+  width: 24px !important;
+  height: 24px;
+  padding: 0 !important;
+  border-radius: 6px;
+  border: 1px solid rgba(206, 160, 88, 0.45);
+  background: rgba(20, 14, 9, 0.75);
+  color: #ffe6b0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.tqs-log-btn:hover {
+  background: rgba(181, 112, 31, 0.9);
+  color: #fff;
+}
+
+.tqs-log-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #ffe6b0;
+  cursor: grab;
+  touch-action: none;
+  white-space: nowrap;
+}
+
+.tqs-log-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e0a955;
+  color: #241606;
+}
+
+.tqs-log-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.85);
+}
+
+.tqs-log-body {
+  max-height: min(52vh, 360px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  user-select: text;
+}
+
+/* Đưa LogPanel cũ về nằm gọn trong khung nổi thay vì tự ghim fixed ở góc màn hình */
+.tqs-log-body > * {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  z-index: auto !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+/* Cân lại cột phải khi Lịch sử có thể kéo đi hoặc thu nhỏ */
+.tqs-col-side.right {
+  padding-top: 0;
+}
+
+/* Sửa lỗi chồng bài rút (38) bị .tqs-board button bóp hẹp khi không tới lượt */
+.tqs-board .tqs-deck {
+  width: 112px;
+  flex-shrink: 0;
+}
+
+/* Tránh cắt viền dưới dòng thứ 2 ở tên tướng dài như SLAB THE KILLER */
+.tqs-seat-portrait .pc-name-long,
+.tqs-self-portrait .pc-name-long {
+  font-size: 0.62rem !important;
+  line-height: 1.06 !important;
+  padding-bottom: 2px !important;
+  -webkit-line-clamp: 2 !important;
+  flex-shrink: 0 !important;
+}
