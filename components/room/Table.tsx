@@ -21,6 +21,7 @@ import { PredictPanel } from "./PredictPanel";
 import { PredictReveal } from "./PredictReveal";
 import { MissionChip } from "./MissionChip";
 import { MissionReveal } from "./MissionReveal";
+import { LogPanel } from "./LogPanel";
 import { FloatingLog } from "./FloatingLog";
 import { ResultOverlay } from "./ResultOverlay";
 import { SettingsMenu } from "./SettingsMenu";
