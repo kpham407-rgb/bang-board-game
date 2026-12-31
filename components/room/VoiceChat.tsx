@@ -860,13 +860,25 @@ export default function VoiceChat({
                     {L(locale, "Thử", "Test")}
                   </button>
                 </div>
-                {locale === "vi" && !tts.hasViVoice && (
-                  <p className="voice-note">
-                    {L(
-                      locale,
-                      "Máy này chưa cài giọng tiếng Việt (vi-VN) — sẽ dùng giọng mặc định.",
-                      "No Vietnamese voice installed — using system default.",
-                    )}
+              {tts.viVoices.length > 0 ? (
+                  <div className="voice-rate-row">
+                    <span>Giọng đọc</span>
+                    <select
+                      value={tts.voiceURI}
+                      onChange={(e) => tts.setVoiceURI(e.target.value)}
+                      style={{ flex: 1, minWidth: 0 }}
+                    >
+                      <option value="">Tự chọn giọng Việt tốt nhất</option>
+                      {tts.viVoices.map((v) => (
+                        <option key={v.voiceURI} value={v.voiceURI}>
+                          {v.name} ({v.lang})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <p className="voice-note" style={{ color: "#fbbf24" }}>
+                    Trình duyệt này chưa có giọng tiếng Việt (vi-VN) nên máy sẽ đọc bằng giọng mặc định (tiếng Anh). Hãy mở bằng Microsoft Edge (có sẵn Hoài My / Nam Minh) hoặc cài gói giọng Tiếng Việt trong cài đặt máy.
                   </p>
                 )}
               </div>
