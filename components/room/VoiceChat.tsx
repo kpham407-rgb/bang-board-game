@@ -877,9 +877,9 @@ export default function VoiceChat({
                     </select>
                   </div>
                 ) : (
-                  <p className="voice-note" style={{ color: "#fbbf24" }}>
-                    Trình duyệt này chưa có giọng tiếng Việt (vi-VN) nên máy sẽ đọc bằng giọng mặc định (tiếng Anh). Hãy mở bằng Microsoft Edge (có sẵn Hoài My / Nam Minh) hoặc cài gói giọng Tiếng Việt trong cài đặt máy.
-                  </p>
+                  <p className="voice-note">
+                  Đang dùng giọng đọc tiếng Việt trực tiếp (tự dự phòng trình duyệt nếu mất kết nối).
+                </p>
                 )}
               </div>
             )}
