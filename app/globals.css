@@ -3426,3 +3426,719 @@ button.rule-toggle:hover:not(.on) {
   padding-top: 2px;
   overflow: visible;
 }
+
+
+/* ═══ Tối ưu giao diện điện thoại (dọc & ngang) ════════════════════════════ */
+
+/* Thiết bị cảm ứng: tắt khung hover mô tả tướng (bấm vào người chơi đã mở modal đầy đủ) */
+@media (hover: none) and (max-width: 960px) {
+  .tqs-hover-panel {
+    display: none !important;
+  }
+}
+
+/* ── 1. Điện thoại màn hình dọc ───────────────────────────────────────────── */
+@media (max-width: 767px) and (orientation: portrait) {
+  .tqs-board {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Thanh thông tin trên cùng: chừa khoảng bên trái cho nút Cài đặt/Phòng chờ */
+  .tqs-topbar {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 8px 0 46px !important;
+    gap: 6px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .tqs-topbar-spacer,
+  .tqs-room-chip {
+    display: none !important;
+  }
+
+  .tqs-topbar-center {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    justify-content: flex-start !important;
+  }
+
+  .tqs-hud-topleft {
+    top: 4px !important;
+    left: 6px !important;
+    gap: 4px !important;
+  }
+
+  .tqs-hud-topleft button {
+    padding: 3px 6px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* Dải chip Sự kiện / Nhiệm vụ / Đoán xếp ngang 1 hàng, cuộn ngang được */
+  .tqs-chips-dock {
+    position: fixed !important;
+    top: 38px !important;
+    left: 6px !important;
+    right: 92px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    transform: none !important;
+    z-index: 48 !important;
+  }
+
+  /* Nút Chat thu gọn đặt sát mép phải cùng hàng với dải chip */
+  .tqs-chat-window.collapsed {
+    top: 38px !important;
+    right: 6px !important;
+    z-index: 66 !important;
+  }
+
+  .tqs-chat-window.collapsed .tqs-chat-pill {
+    padding: 4px 9px !important;
+    font-size: 0.76rem !important;
+  }
+
+  /* Bỏ chia 3 cột hẹp → gom về lưới 2 cột cuộn dọc, vùng rút/bỏ trải ngang phía trên */
+  .tqs-arena {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    align-content: start !important;
+    padding: 76px 6px calc(190px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tqs-col-side.left,
+  .tqs-col-side.right,
+  .tqs-center-col,
+  .tqs-top-row {
+    display: contents !important;
+  }
+
+  /* Khu vực chồng bài rút / chồng bỏ nằm full chiều ngang ở đầu lưới */
+  .tqs-playfield {
+    grid-column: 1 / -1 !important;
+    order: -1 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 6px 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .tqs-piles {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 14px !important;
+  }
+
+  .tqs-deck {
+    width: 70px !important;
+    height: 100px !important;
+    flex: 0 0 70px !important;
+  }
+
+  .tqs-discard-card {
+    width: 71px !important;
+    height: 102px !important;
+    position: relative !important;
+  }
+
+  .tqs-discard-card .pcard {
+    transform: scale(0.68) !important;
+    transform-origin: top left !important;
+  }
+
+  .tqs-discard-empty {
+    width: 70px !important;
+    height: 100px !important;
+  }
+
+  .tqs-last-action {
+    font-size: 0.75rem !important;
+    padding: 3px 10px !important;
+    max-width: 100% !important;
+    text-align: center !important;
+  }
+
+  /* Thẻ đối thủ vừa vặn trong 2 cột */
+  .tqs-seat {
+    order: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 5px 6px !important;
+    gap: 4px !important;
+  }
+
+  .tqs-seat-head {
+    gap: 4px !important;
+  }
+
+  .tqs-seat-name {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 0.78rem !important;
+  }
+
+  .tqs-seat-body {
+    gap: 5px !important;
+  }
+
+  .tqs-seat-portrait {
+    max-height: 82px !important;
+    overflow: hidden !important;
+  }
+
+  .tqs-hand-pill,
+  .tqs-dist-pill {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: 0.72rem !important;
+    padding: 2px 6px !important;
+  }
+
+  .tqs-equip-mini {
+    font-size: 0.7rem !important;
+    padding: 2px 5px !important;
+  }
+
+  /* Thanh thông tin + trang bị của bạn đặt gọn ngay trên hàng bài */
+  .tqs-bottom-dock {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: calc(114px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 64px !important;
+    padding: 4px 6px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    background: rgba(18, 12, 7, 0.95) !important;
+    border-top: 1px solid rgba(206, 160, 88, 0.38) !important;
+    z-index: 58 !important;
+  }
+
+  .tqs-hand-space,
+  .tqs-equip-title,
+  .tqs-equip-slot.empty,
+  .tqs-hand-hint {
+    display: none !important;
+  }
+
+  .tqs-self-panel {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .tqs-self-portrait {
+    width: 40px !important;
+    height: 52px !important;
+    flex: 0 0 40px !important;
+    overflow: hidden !important;
+    border-radius: 6px !important;
+  }
+
+  .tqs-self-meta {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+
+  .tqs-self-role {
+    font-size: 0.72rem !important;
+    padding: 1px 6px !important;
+    width: fit-content !important;
+  }
+
+  .tqs-self-hp {
+    font-size: 0.72rem !important;
+    gap: 4px !important;
+  }
+
+  .tqs-stats-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+    font-size: 0.68rem !important;
+    overflow-x: auto !important;
+  }
+
+  .tqs-stats-grid > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    white-space: nowrap !important;
+  }
+
+  .tqs-self-equip {
+    flex: 0 1 38% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .tqs-equip-stack {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tqs-equip-slot {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: 112px !important;
+    min-height: 28px !important;
+    padding: 3px 6px !important;
+    font-size: 0.7rem !important;
+  }
+
+  /* Hàng bài trên tay: thu nhỏ tỷ lệ 0.68 (vừa 5 lá, nhiều hơn tự cuộn ngang) */
+  .tqs-hand-dock {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: calc(114px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(16, 11, 7, 0.97) !important;
+    border-top: 1px solid rgba(206, 160, 88, 0.42) !important;
+    z-index: 60 !important;
+  }
+
+  .tqs-hand-item {
+    flex: 0 0 71px !important;
+    width: 71px !important;
+    height: 102px !important;
+    margin: 0 !important;
+    position: relative !important;
+  }
+
+  .tqs-hand-item > div {
+    width: 71px !important;
+    height: 102px !important;
+  }
+
+  .tqs-hand-item .pcard {
+    transform: scale(0.68) !important;
+    transform-origin: top left !important;
+  }
+
+  /* Nút hành động lượt (Rút / Kết thúc) nổi gọn ngay trên thanh nhân vật */
+  .tqs-turn-dock {
+    position: fixed !important;
+    left: 6px !important;
+    right: 6px !important;
+    bottom: calc(182px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 64 !important;
+  }
+
+  .tqs-banner {
+    bottom: calc(230px + env(safe-area-inset-bottom, 0px)) !important;
+    font-size: 0.78rem !important;
+  }
+}
+
+/* ── 2. Điện thoại xoay ngang (chiều cao thấp) ───────────────────────────── */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tqs-board {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .tqs-topbar {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 8px 0 46px !important;
+    font-size: 0.7rem !important;
+  }
+
+  .tqs-topbar-spacer {
+    display: none !important;
+  }
+
+  .tqs-hud-topleft {
+    top: 2px !important;
+    left: 6px !important;
+    gap: 4px !important;
+  }
+
+  .tqs-hud-topleft button {
+    padding: 2px 6px !important;
+    font-size: 0.7rem !important;
+  }
+
+  /* Dải chip trải ngang bên trái dưới topbar, chừa góc phải cho Chat & Lịch sử */
+  .tqs-chips-dock {
+    position: fixed !important;
+    top: 30px !important;
+    left: 6px !important;
+    right: 176px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: none !important;
+    overflow-x: auto !important;
+    transform: none !important;
+    z-index: 48 !important;
+  }
+
+  .tqs-chat-window.collapsed {
+    top: 30px !important;
+    right: 92px !important;
+    z-index: 66 !important;
+  }
+
+  .tqs-chat-window.collapsed .tqs-chat-pill {
+    padding: 3px 8px !important;
+    font-size: 0.74rem !important;
+  }
+
+  /* Toàn bộ đối thủ xếp 1 hàng ngang gọn gàng, cuộn ngang khi đông người */
+  .tqs-arena {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: safe center !important;
+    gap: 5px !important;
+    padding: 60px 6px 168px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tqs-col-side.left,
+  .tqs-col-side.right,
+  .tqs-center-col,
+  .tqs-top-row {
+    display: contents !important;
+  }
+
+  .tqs-seat {
+    flex: 0 0 116px !important;
+    width: 116px !important;
+    max-height: 92px !important;
+    padding: 4px 5px !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+  }
+
+  .tqs-seat-head {
+    gap: 3px !important;
+  }
+
+  .tqs-seat-name {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 0.7rem !important;
+  }
+
+  .tqs-seat-body {
+    height: 46px !important;
+    gap: 4px !important;
+  }
+
+  .tqs-seat-portrait {
+    height: 46px !important;
+    max-height: 46px !important;
+    overflow: hidden !important;
+  }
+
+  .tqs-seat-meta-row {
+    gap: 4px !important;
+  }
+
+  .tqs-hand-pill,
+  .tqs-dist-pill {
+    font-size: 0.65rem !important;
+    padding: 1px 4px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Ẩn chữ tên trang bị trên ghế nhỏ để khỏi tràn, bấm vào người chơi xem đủ */
+  .tqs-equip-mini-list {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+  }
+
+  .tqs-equip-mini {
+    padding: 0 3px !important;
+    font-size: 0.68rem !important;
+  }
+
+  .tqs-seat .tqs-equip-text {
+    display: none !important;
+  }
+
+  /* Chồng bài rút / chồng bỏ chuyển thành 1 dải ngang mỏng nằm giữa ghế và tay bài */
+  .tqs-playfield {
+    position: fixed !important;
+    left: 6px !important;
+    right: 170px !important;
+    bottom: 98px !important;
+    height: 66px !important;
+    min-height: 0 !important;
+    padding: 2px 10px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    background: rgba(18, 12, 7, 0.58) !important;
+    border-radius: 8px !important;
+    z-index: 42 !important;
+  }
+
+  .tqs-piles {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+  }
+
+  .tqs-deck {
+    width: 44px !important;
+    height: 58px !important;
+    flex: 0 0 44px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .tqs-discard-card {
+    width: 44px !important;
+    height: 62px !important;
+    position: relative !important;
+  }
+
+  .tqs-discard-card .pcard {
+    transform: scale(0.41) !important;
+    transform-origin: top left !important;
+  }
+
+  .tqs-discard-empty {
+    width: 44px !important;
+    height: 58px !important;
+    font-size: 0.64rem !important;
+  }
+
+  .tqs-pile-label {
+    display: none !important;
+  }
+
+  .tqs-last-action {
+    font-size: 0.72rem !important;
+    padding: 3px 8px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+
+  /* Đáy màn hình gộp chung 1 hàng duy nhất (cao 94px): Hồ sơ | Tay bài | Trang bị */
+  .tqs-bottom-dock {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 94px !important;
+    padding: 4px 6px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    background: rgba(16, 11, 7, 0.96) !important;
+    border-top: 1px solid rgba(206, 160, 88, 0.42) !important;
+    z-index: 55 !important;
+  }
+
+  .tqs-hand-hint,
+  .tqs-equip-slot.empty {
+    display: none !important;
+  }
+
+  .tqs-self-panel {
+    flex: 0 0 176px !important;
+    width: 176px !important;
+    height: 84px !important;
+    padding: 0 !important;
+    gap: 5px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .tqs-self-portrait {
+    width: 48px !important;
+    height: 68px !important;
+    flex: 0 0 48px !important;
+    overflow: hidden !important;
+    border-radius: 6px !important;
+  }
+
+  .tqs-self-meta {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 2px !important;
+  }
+
+  .tqs-self-role {
+    font-size: 0.7rem !important;
+    padding: 1px 5px !important;
+  }
+
+  .tqs-self-hp {
+    font-size: 0.7rem !important;
+  }
+
+  .tqs-stats-grid {
+    gap: 2px !important;
+    font-size: 0.64rem !important;
+  }
+
+  .tqs-hand-space {
+    flex: 1 1 auto !important;
+  }
+
+  .tqs-self-equip {
+    flex: 0 0 124px !important;
+    width: 124px !important;
+    height: 84px !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .tqs-equip-title {
+    font-size: 0.66rem !important;
+    margin-bottom: 2px !important;
+  }
+
+  .tqs-equip-slot {
+    font-size: 0.66rem !important;
+    padding: 2px 5px !important;
+    min-height: 22px !important;
+  }
+
+  /* Tay bài đặt gọn ở khoảng giữa Hồ sơ và Trang bị, thu tỷ lệ 0.56 (hiện 7–8 lá) */
+  .tqs-hand-dock {
+    position: fixed !important;
+    left: 186px !important;
+    right: 134px !important;
+    bottom: 0 !important;
+    height: 94px !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+    padding: 4px 6px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 5px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    background: transparent !important;
+    border: none !important;
+    z-index: 60 !important;
+  }
+
+  .tqs-hand-item {
+    flex: 0 0 58px !important;
+    width: 58px !important;
+    height: 84px !important;
+    margin: 0 !important;
+    position: relative !important;
+  }
+
+  .tqs-hand-item > div {
+    width: 58px !important;
+    height: 84px !important;
+  }
+
+  .tqs-hand-item .pcard {
+    transform: scale(0.56) !important;
+    transform-origin: top left !important;
+  }
+
+  .tqs-turn-dock {
+    position: fixed !important;
+    right: 6px !important;
+    bottom: 100px !important;
+    max-width: 158px !important;
+    z-index: 64 !important;
+  }
+
+  .tqs-banner {
+    bottom: 168px !important;
+    font-size: 0.74rem !important;
+  }
+}
