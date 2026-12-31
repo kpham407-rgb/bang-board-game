@@ -217,3 +217,6 @@ app.prepare().then(() => {
 
   // Falls back to "Player": a peer can still be in the call after its seat is gone.
   function nameOf(code: string, socketId: string): string {
+    const room = game.getRoom(code);
+    return room?.players.find((p) => p.socketId === socketId)?.name || "Player";
+  }
