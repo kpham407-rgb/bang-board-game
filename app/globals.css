@@ -3413,9 +3413,16 @@ button.rule-toggle:hover:not(.on) {
 }
 
 
-/* Sửa lỗi vỡ dấu tiếng Việt trên tiêu đề lá bài (BẮN!, ĐẤU SÚNG, THỔ DÂN!...) */
-.pcard .pc-name {
+/* Sửa lỗi vỡ dấu tiếng Việt trên tiêu đề lá bài có ảnh và lá mặt chữ */
+.pcard .pc-name,
+.pc-textface {
   font-family: var(--font-card), "Roboto Slab", "Segoe UI", system-ui, sans-serif !important;
   font-weight: 800;
   letter-spacing: 0.01em;
+}
+
+.pc-textface {
+  line-height: 1.22 !important;
+  padding-top: 2px;
+  overflow: visible;
 }
