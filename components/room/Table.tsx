@@ -21,7 +21,7 @@ import { PredictPanel } from "./PredictPanel";
 import { PredictReveal } from "./PredictReveal";
 import { MissionChip } from "./MissionChip";
 import { MissionReveal } from "./MissionReveal";
-import { LogPanel } from "./LogPanel";
+import { FloatingLog } from "./FloatingLog";
 import { ResultOverlay } from "./ResultOverlay";
 import { SettingsMenu } from "./SettingsMenu";
 import { TableChoice } from "./TableChoice";
@@ -543,8 +543,10 @@ export function Table({
         <PredictPanel view={view} onPredict={onPredict} onCancelPredict={onCancelPredict} />
       </div>
 
-      <LogPanel log={view.log} inbox={you.inbox} youName={you.name} onInspect={setInfoCard} />
-
+     <FloatingLog logCount={view.log.length} inboxCount={you.inbox.length}>
+  <LogPanel log={view.log} inbox={you.inbox} youName={you.name} onInspect={setInfoCard} />
+</FloatingLog>
+      
       {/* Hộp hành động lượt đặt ngay trên cột trang bị góc phải dưới */}
       {acting && isMyTurn && !aiming && !tableChoice && (
         <div className="tqs-turn-dock">
