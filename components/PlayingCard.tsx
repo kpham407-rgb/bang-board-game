@@ -76,6 +76,7 @@ export function PlayingCard({
 
   const red = card.suit === "hearts" || card.suit === "diamonds";
   const corner = `${rankLabel(card.rank)}${SUIT_SYMBOL[card.suit]}`;
+  const cardName = card.name.normalize("NFC");
   const cls = [
     "pcard",
     `pcard-${size}`,
@@ -99,7 +100,7 @@ export function PlayingCard({
     >
       <div className="pc-frame">
         {/* Tên tắt khi mặt chữ bật: mặt chữ ĐÃ là cái tên, in to ở giữa lá. */}
-        {img && <div className={`pc-name${nameSizeClass(card.name)}`}>{card.name}</div>}
+        {img && <div className={`pc-name${nameSizeClass(cardName)}`}>{cardName}</div>}
         <div className="pc-center">
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element -- local art with an onError source fallback; next/image cannot rotate sources
@@ -115,7 +116,7 @@ export function PlayingCard({
               }}
             />
           ) : (
-            <CardTextFace name={card.name} size={size} />
+            <CardTextFace name={cardName} size={size} />
           )}
           {/* Range token for guns. The illustrations of the four long guns are
               near-identical, and at pcard-sm the effect line is hidden, so the
