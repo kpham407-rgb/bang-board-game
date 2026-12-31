@@ -224,7 +224,10 @@ app.prepare().then(() => {
   // peers behind strict NAT/firewalls. Set TURN_URL/TURN_USERNAME/TURN_CREDENTIAL
   // (and optionally STUN_URL) in the app's environment.
   function iceServers(): RTCIceServer[] {
-    const list: RTCIceServer[] = [{ urls: process.env.STUN_URL || "stun:stun.l.google.com:19302" }];
+    const list: RTCIceServer[] = [
+      { urls: process.env.STUN_URL || "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+    ];
     if (process.env.TURN_URL) {
       list.push({
         urls: process.env.TURN_URL.split(",").map((u) => u.trim()),
@@ -240,7 +243,8 @@ app.prepare().then(() => {
     const room = game.getRoom(code);
     return room?.players.find((p) => p.socketId === socketId)?.name || "Player";
   }
-// Remove a socket from a room's call and notify the remaining peers.
+
+  // Remove a socket from a room's call and notify the remaining peers.
   function leaveMedia(code: string, socketId: string) {
     const set = mediaRooms.get(code);
     if (!set || !set.delete(socketId)) return;
@@ -472,6 +476,8 @@ app.prepare().then(() => {
     });
 
     socket.on("rtcSignal", ({ to, data }) => {
+      const allowed = [...mediaRooms.values()].some((set) => set.has(socket.id) && set.has(to));
+      if (!allowed) return;
       io.to(to).emit("rtcSignal", { from: socket.id, data });
     });
 
