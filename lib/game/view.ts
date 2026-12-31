@@ -27,7 +27,7 @@ import {
   predictMsLeft,
   predictSubjectId,
 } from "./rules";
-import { mayStart, roleSetupFor } from "./rooms";
+import { isCustomRoleSetup, mayStart, roomRoleCounts, roomRoleSetup } from "./rooms";
 import { Player, Room } from "./state";
 
 function publicRole(p: Player, room: Room): Role | null {
@@ -351,7 +351,9 @@ export function viewFor(room: Room, playerId: string): PlayerView {
     players: room.players.map((p, seat) => playerAsSeenBy(p, seat, room, me, turnId)),
     turnSeat: turnPlayer ? room.players.indexOf(turnPlayer) : null,
     turnCounter: room.turnCounter,
-    roleSetup: roleSetupFor(room.players.length),
+    roleSetup: roomRoleSetup(room),
+    roleCounts: roomRoleCounts(room),
+    customRoleSetup: isCustomRoleSetup(room),
     draft: room.phase === "drafting" ? draftFor(room, me) : null,
     pending: pendingFor(room, me),
     winner: room.winner,
