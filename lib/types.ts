@@ -403,6 +403,8 @@ export interface PlayerView {
   // này — chuyện hiển thị, còn quyền bấm thì vẫn do server nói qua usableGreenIds.
   turnCounter: number;
   roleSetup: { role: Role; count: number }[];
+  roleCounts: Record<Role, number>;
+  customRoleSetup: boolean;
   draft: DraftView | null; // present only during the drafting phase
   pending: PendingView | null; // an unresolved reaction locking the table
   winner: Winner | null; // set in the result phase
