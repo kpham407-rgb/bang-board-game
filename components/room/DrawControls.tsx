@@ -3,16 +3,9 @@
 import { PlayerView } from "@/lib/types";
 import { L, useLocale } from "@/lib/i18n";
 
-// The draw phase panel. There is no "draw" button any more: both of the sources you
-// can reach for are ON the table and pulse when they are available — the deck for
-// everybody, and each raidable hand for Jesse Jones. All that is left down here is the
-// sentence telling you so.
-//
-// Pedro Ramirez keeps a button, and not out of inconsistency: his second source is the
-// top of the DISCARD pile, which sits inches from the draw pile and is the same shape
-// and size. Two pulsing rings that close together read as one choice with a wobble in
-// it, not two. Jesse's hands are across the table from each other, so they do not have
-// that problem.
+// Keep a direct draw button on top so touch users (especially phone landscape, where
+// the deck pile is compact) can draw in one tap. Pedro Ramirez keeps his discard-pile
+// button right underneath.
 export function DrawControls({
   you,
   onDraw,
@@ -24,19 +17,32 @@ export function DrawControls({
   const mode = you.character?.effect.drawMode ?? "";
   return (
     <>
-      <div
-        style={{
-          fontSize: "0.82rem",
-          lineHeight: 1.4,
-          textAlign: "center",
-          color: "#ffcf8f",
-          fontWeight: 600,
-        }}
+      <button
+        type="button"
+        className="tqs-quick-draw-btn"
+        onClick={() => onDraw()}
       >
-        🂠{" "}
+        {mode === "jesse" || mode === "pedro" || mode === "brennan"
+          ? L(locale, "🂠 Rút bài thường", "🂠 Draw normally")
+          : L(locale, "🂠 Rút bài", "🂠 Draw")}
+      </button>
+      {mode === "pedro" && (
+        <button type="button" className="ghost" onClick={() => onDraw("discard")}>
+          {L(locale, "Rút lá bỏ trên cùng + 1", "Take top discard + 1")}
+        </button>
+      )}
+      <div className="tqs-draw-hint">
         {mode === "jesse" || mode === "pedro"
-          ? L(locale, "Bấm vào bộ bài giữa bàn để rút 2 lá thường", "Click the deck in the middle to draw 2 normally")
-          : L(locale, "Bấm vào bộ bài giữa bàn để rút 2 lá", "Click the deck in the middle to draw 2")}
+          ? L(
+              locale,
+              "Hoặc bấm bộ bài giữa bàn để rút thường",
+              "Or click the deck in the middle to draw normally"
+            )
+          : L(
+              locale,
+              "Hoặc bấm trực tiếp vào bộ bài giữa bàn",
+              "Or click the deck in the middle directly"
+            )}
         {mode === "jesse" && (
           <div style={{ marginTop: 4, fontWeight: 500, opacity: 0.9 }}>
             {L(
@@ -47,11 +53,6 @@ export function DrawControls({
           </div>
         )}
       </div>
-      {mode === "pedro" && (
-        <button className="ghost" onClick={() => onDraw("discard")}>
-          {L(locale, "Rút lá bỏ trên cùng + 1", "Take top discard + 1")}
-        </button>
-      )}
     </>
   );
 }
