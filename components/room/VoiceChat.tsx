@@ -92,7 +92,6 @@ export default function VoiceChat({
   const [peers, setPeers] = useState<RtcPeer[]>([]);
   const [speakingIds, setSpeakingIds] = useState<string[]>([]);
   const [mutedPlayerIds, setMutedPlayerIds] = useState<string[]>([]);
-  const [volumes, setVolumes] = useState<Record<string, number>>({});
 
   const [volumes, setVolumes] = useState<VolumeMap>({});
   const wrapRef = useRef<HTMLDivElement>(null);
