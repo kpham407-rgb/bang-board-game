@@ -23,6 +23,27 @@ const ACK_MS = 8000;
 
 // Thời gian chờ trước khi chuyển quyền chủ phòng nếu host mất kết nối (đủ để F5 kịp quay lại).
 const HOST_TRANSFER_MS = 30_000;
+const MAX_CHAT_HISTORY = 100;
+const MAX_CHAT_LEN = 300;
+const CHAT_COOLDOWN_MS = 300;
+
+type ChatMessage = {
+  id: string;
+  playerId: string;
+  name: string;
+  text: string;
+  ts: number;
+};
+
+type ChatSocket = {
+  on(event: "chatHistory", fn: (payload: { code: string }) => void): void;
+  on(event: "chatSend", fn: (payload: { code: string; text: string }) => void): void;
+  emit(event: "chatHistory", msgs: ChatMessage[]): void;
+};
+
+type ChatIo = {
+  to(room: string): { emit(event: "chatMsg", msg: ChatMessage): void };
+};
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOST || "0.0.0.0";
@@ -217,6 +238,9 @@ app.prepare().then(() => {
   // tracks who currently has their camera/mic on, per room. `code -> set of
   // media-enabled socket ids`.
   const mediaRooms = new Map<string, Set<string>>();
+  const chatRooms = new Map<string, ChatMessage[]>();
+  const lastChatAt = new Map<string, number>();
+  let chatSeq = 0;
 
   // ICE servers handed to browsers at call-join time. Read from env at RUNTIME
   // (not baked into the client bundle) so TURN credentials can rotate without a
@@ -481,12 +505,47 @@ app.prepare().then(() => {
       io.to(to).emit("rtcSignal", { from: socket.id, data });
     });
 
+    const chatSocket = socket as unknown as ChatSocket;
+    const chatIo = io as unknown as ChatIo;
+
+    chatSocket.on("chatHistory", (payload) => {
+      const c = normCode(payload?.code);
+      if (!playerIdOf(c, socket.id)) return;
+      chatSocket.emit("chatHistory", chatRooms.get(c) ?? []);
+    });
+
+    chatSocket.on("chatSend", (payload) => {
+      const c = normCode(payload?.code);
+      const myPlayerId = playerIdOf(c, socket.id);
+      if (!myPlayerId) return;
+      const now = Date.now();
+      const prevAt = lastChatAt.get(socket.id) ?? 0;
+      if (now - prevAt < CHAT_COOLDOWN_MS) return;
+      const clean = String(payload?.text ?? "").replace(/\r?\n+/g, " ").trim().slice(0, MAX_CHAT_LEN);
+      if (!clean) return;
+      lastChatAt.set(socket.id, now);
+      const msg: ChatMessage = {
+        id: `${now}-${++chatSeq}`,
+        playerId: myPlayerId,
+        name: nameOf(c, socket.id),
+        text: clean,
+        ts: now,
+      };
+      let list = chatRooms.get(c);
+      if (!list) chatRooms.set(c, (list = []));
+      list.push(msg);
+      if (list.length > MAX_CHAT_HISTORY) list.splice(0, list.length - MAX_CHAT_HISTORY);
+      chatIo.to(c).emit("chatMsg", msg);
+    });
+
     socket.on("disconnect", (reason) => {
       console.log(`[io] disconnect socket=${socket.id} reason=${reason}`);
       for (const code of mediaRooms.keys()) leaveMedia(code, socket.id);
       const room = game.disconnect(socket.id);
       for (const code of looks.keys()) if (!game.getRoom(code)) looks.delete(code);
       for (const code of hostTimers.keys()) if (!game.getRoom(code)) clearHostTimer(code);
+      lastChatAt.delete(socket.id);
+      for (const code of chatRooms.keys()) if (!game.getRoom(code)) chatRooms.delete(code);
       if (room) {
         broadcast(room.code);
         scheduleHostTransfer(room.code);
