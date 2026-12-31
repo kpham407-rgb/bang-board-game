@@ -6,6 +6,7 @@ import { toggleMusic, setMusicVolume, getMusicVolume } from "@/lib/music";
 import { AlertToggle } from "@/components/TurnAlert";
 import { LangToggle } from "@/components/LangToggle";
 import { L, useLocale } from "@/lib/i18n";
+import { FullscreenButton } from "./FullscreenButton";
 
 // Toggle + volume for the procedural wild-west background music (starts on this
 // user gesture).
@@ -96,14 +97,18 @@ export function SettingsMenu({
         <>
           <div style={{ position: "fixed", inset: 0, zIndex: 1300 }} onClick={() => setOpen(false)} />
           <div
+            className="tqs-settings-popover"
             style={{
-              // Anchored under the HUD by hand (top:12 + ~40px tall): the portal left the button behind.
+              // Anchored under the HUD by hand: the portal left the button behind.
               position: "fixed",
-              top: 62,
-              left: 12,
+              top: "calc(54px + env(safe-area-inset-top, 0px))",
+              left: "calc(12px + env(safe-area-inset-left, 0px))",
               zIndex: 1301,
               minWidth: 240,
               maxWidth: "calc(100vw - 24px)",
+              maxHeight: "calc(100dvh - 68px - env(safe-area-inset-bottom, 0px))",
+              overflowY: "auto",
+              WebkitOverflowScrolling: "touch",
               padding: 12,
               background: "rgba(16,13,10,0.98)",
               border: "1px solid var(--border)",
@@ -123,6 +128,9 @@ export function SettingsMenu({
             >
               {L(locale, "Cài đặt", "Settings")}
             </div>
+
+            <FullscreenButton />
+
             <Toggle
               on={fx}
               onToggle={onToggleFx}
