@@ -8,6 +8,7 @@ import { CharacterFace } from "./CharacterFace";
 import { HandCard } from "./HandCard";
 import { HpPips } from "./HpPips";
 import type { VoicePresence } from "./VoiceChat";
+import { viCardName, viCheckKind } from "@/lib/cardVi";
 
 function seatLayout(players: PlayerPublic[], youSeat: number) {
   const total = players.length;
@@ -201,7 +202,7 @@ function LastActionLine({ entry }: { entry?: LogEntry }) {
   if (!entry) return null;
   const a = entry.a || "";
   const b = entry.b || "";
-  const c = entry.card || "";
+  const c = entry.card ? viCardName(entry.card) : "";
   let text = "";
 
   if (entry.kind === "turn") text = L(locale, `Đến lượt ${a}`, `${a}'s turn`);
@@ -212,7 +213,7 @@ function LastActionLine({ entry }: { entry?: LogEntry }) {
   else if (entry.kind === "discard") text = L(locale, `${a} bỏ ${entry.n ?? 1} lá`, `${a} discarded ${entry.n ?? 1}`);
   else if (entry.kind === "react") text = L(locale, `${a} đỡ bằng ${c || "phản ứng"}`, `${a} reacted with ${c || "card"}`);
   else if (entry.kind === "death") text = L(locale, `${a} bị loại${entry.role ? ` (${roleLabel(locale, entry.role)})` : ""}`, `${a} eliminated${entry.role ? ` (${roleLabel(locale, entry.role)})` : ""}`);
-  else if (entry.kind === "check") text = L(locale, `Lật bài ${entry.checkKind || ""}: ${c}`, `Check ${entry.checkKind || ""}: ${c}`);
+  else if (entry.kind === "check") text = L(locale, `Lật bài ${viCheckKind(entry.checkKind)}: ${c}`, `Check ${entry.checkKind || ""}: ${c}`);;
   else if (entry.kind === "ghost") text = L(locale, `${a} đứng dậy lượt ma`, `${a} takes a ghost turn`);
   else if (entry.kind === "surrender") text = L(locale, `${a} đầu hàng`, `${a} surrendered`);
   else if (entry.kind === "event") text = L(locale, `Sự kiện mới: ${entry.event || ""}`, `New event: ${entry.event || ""}`);
@@ -411,7 +412,7 @@ export function Board2D({
                 key={eq.id}
                 type="button"
                 className={`tqs-equip-mini${canPickEquip ? " pickable" : ""}`}
-                title={eq.name}
+                title={viCardName(eq.defId, eq.name)}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (canPickEquip) onPickCard(p.id, eq.id);
@@ -419,7 +420,7 @@ export function Board2D({
                 }}
               >
                 <span>{equipIcon(eq.defId)}</span>
-                <span className="tqs-equip-text">{eq.name}</span>
+                <span className="tqs-equip-text">{viCardName(eq.defId, eq.name)}</span>
               </button>
             ))}
           </div>
@@ -623,7 +624,7 @@ export function Board2D({
                   }}
                 >
                   <span>{equipIcon(eq.defId)}</span>
-                  <span className="tqs-equip-text">{eq.name}</span>
+                  <span className="tqs-equip-text">{viCardName(eq.defId, eq.name)}</span>
                   {isGreenReady && <em className="tqs-use-tag">{L(locale, "Dùng", "Use")}</em>}
                 </button>
               );
