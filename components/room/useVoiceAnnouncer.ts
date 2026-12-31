@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LogEntry, PlayerView } from "@/lib/types";
-import { roleLabel, useLocale } from "@/lib/i18n";
+import { roleLabel } from "@/lib/i18n";
+import { viCardName, viCheckKind } from "@/lib/cardVi";
 
 const STORAGE_KEY = "bang-tts-prefs-v1";
 
@@ -10,12 +11,17 @@ type TtsPrefs = {
   enabled: boolean;
   rate: number;
   onlyMine: boolean;
+  voiceURI: string;
 };
+
+type VoiceList = SpeechSynthesisVoice[];
+type NumberOrNull = number | null;
 
 const DEFAULT_PREFS: TtsPrefs = {
   enabled: false,
-  rate: 1.1,
+  rate: 1.05,
   onlyMine: false,
+  voiceURI: "",
 };
 
 function savePrefs(p: TtsPrefs) {
@@ -26,28 +32,59 @@ function savePrefs(p: TtsPrefs) {
   }
 }
 
-function cleanCardName(name?: string): string {
-  if (!name) return "";
-  return name.replace(/[!?]+/g, "").trim();
+function normLang(lang: string): string {
+  return (lang || "").replace(/_/g, "-").toLowerCase();
+}
+
+function isViVoice(v: SpeechSynthesisVoice): boolean {
+  return normLang(v.lang).startsWith("vi");
+}
+
+function voiceScore(v: SpeechSynthesisVoice): number {
+  const name = (v.name || "").toLowerCase();
+  let score = isViVoice(v) ? 100 : 0;
+  if (name.includes("natural") || name.includes("neural")) score += 40;
+  if (name.includes("hoaimy") || name.includes("namminh")) score += 30;
+  if (name.includes("google")) score += 20;
+  if (name.includes("online")) score += 10;
+  if (name.includes("linh")) score += 10;
+  return score;
+}
+
+function pickBestViVoice(voices: VoiceList, preferredURI: string): SpeechSynthesisVoice | null {
+  if (preferredURI) {
+    const chosen = voices.find((v) => v.voiceURI === preferredURI);
+    if (chosen) return chosen;
+  }
+  const viVoices = voices.filter(isViVoice);
+  if (viVoices.length === 0) return null;
+  viVoices.sort((a, b) => voiceScore(b) - voiceScore(a));
+  return viVoices[0];
+}
+
+function speechCardName(raw?: string): string {
+  if (!raw) return "";
+  const translated = viCardName(raw);
+  return translated
+    .replace(/\([^)]*\)/g, "")
+    .replace(/[!?]+/g, "")
+    .trim();
 }
 
 function formatLogSpeech(
   entry: LogEntry,
   youName: string,
-  locale: "vi" | "en",
   onlyMine: boolean,
 ): { text: string; priority: boolean } | null {
-  const vi = locale === "vi";
   const isMe = (n?: string) => !!n && n === youName;
   const who = (n?: string) => {
     if (!n) return "";
-    if (n === youName) return vi ? "bạn" : "you";
-    return n;
+    return n === youName ? "bạn" : n;
   };
 
   const a = entry.a;
   const b = entry.b;
-  const card = cleanCardName(entry.card);
+  const card = speechCardName(entry.card);
   const n = entry.n ?? 1;
   const involvesMe = isMe(a) || isMe(b);
 
@@ -59,90 +96,78 @@ function formatLogSpeech(
     case "turn":
       if (!a) return null;
       return {
-        text: vi ? `Đến lượt ${who(a)}` : `${who(a)}'s turn`,
+        text: `Đến lượt ${who(a)}`,
         priority: isMe(a),
       };
     case "play":
       if (!a || !card) return null;
-      if (vi) {
-        return {
-          text: `${who(a)} đánh ${card}${b ? ` vào ${who(b)}` : ""}`,
-          priority: isMe(b),
-        };
-      }
       return {
-        text: `${who(a)} played ${card}${b ? ` on ${who(b)}` : ""}`,
+        text: `${who(a)} đánh ${card}${b ? ` vào ${who(b)}` : ""}`,
         priority: isMe(b),
       };
     case "hit":
       if (!a && !b) return null;
       return {
-        text: vi ? `${who(b || a)} mất ${n} máu` : `${who(b || a)} lost ${n} HP`,
+        text: `${who(b || a)} mất ${n} máu`,
         priority: isMe(b || a),
       };
     case "heal":
       if (!a) return null;
       return {
-        text: vi ? `${who(a)} hồi ${n} máu` : `${who(a)} healed ${n} HP`,
+        text: `${who(a)} hồi ${n} máu`,
         priority: false,
       };
     case "draw":
       if (!a) return null;
       if (onlyMine && !isMe(a)) return null;
       return {
-        text: vi ? `${who(a)} rút ${n} lá` : `${who(a)} drew ${n}`,
+        text: `${who(a)} rút ${n} lá`,
         priority: false,
       };
     case "discard":
-      if (!a) return null;
-      if (onlyMine) return null;
+      if (!a || onlyMine) return null;
       return {
-        text: vi ? `${who(a)} bỏ ${n} lá` : `${who(a)} discarded ${n}`,
+        text: `${who(a)} bỏ ${n} lá`,
         priority: false,
       };
     case "react":
       if (!a) return null;
       return {
-        text: vi
-          ? `${who(a)} đỡ bằng ${card || "bài phản ứng"}`
-          : `${who(a)} reacted with ${card || "a card"}`,
+        text: `${who(a)} đỡ bằng ${card || "bài phản ứng"}`,
         priority: false,
       };
     case "death": {
       if (!a) return null;
-      const roleText = entry.role ? roleLabel(locale, entry.role) : "";
+      const roleText = entry.role ? roleLabel("vi", entry.role) : "";
       return {
-        text: vi
-          ? `${who(a)} bị loại${roleText ? `, là ${roleText}` : ""}`
-          : `${who(a)} was eliminated${roleText ? `, ${roleText}` : ""}`,
+        text: `${who(a)} bị loại${roleText ? `, là ${roleText}` : ""}`,
         priority: true,
       };
     }
-    case "check":
-      if (!card) return null;
-      if (onlyMine) return null;
+    case "check": {
+      if (!card || onlyMine) return null;
+      const kindText = viCheckKind(entry.checkKind);
       return {
-        text: vi
-          ? `Lật bài ${entry.checkKind || ""}: ${card}`
-          : `Draw check ${entry.checkKind || ""}: ${card}`,
+        text: `Lật bài${kindText ? ` ${kindText}` : ""}: ${card}`,
         priority: false,
       };
+    }
     case "ghost":
       if (!a) return null;
       return {
-        text: vi ? `${who(a)} đứng dậy lượt ma` : `${who(a)} rises as a ghost`,
+        text: `${who(a)} đứng dậy lượt ma`,
         priority: true,
       };
     case "surrender":
       if (!a) return null;
       return {
-        text: vi ? `${who(a)} đầu hàng` : `${who(a)} surrendered`,
+        text: `${who(a)} đầu hàng`,
         priority: true,
       };
     case "event":
       if (!entry.event) return null;
       return {
-        text: vi ? `Sự kiện mới: ${entry.event}` : `New event: ${entry.event}`,
+        text: `Sự kiện mới: ${entry.event}`,
         priority: true,
       };
     default:
@@ -151,12 +176,13 @@ function formatLogSpeech(
 }
 
 export function useVoiceAnnouncer(view: PlayerView) {
-  const locale = useLocale();
   const [supported, setSupported] = useState(false);
   const [prefs, setPrefs] = useState<TtsPrefs>(DEFAULT_PREFS);
+  const [voices, setVoices] = useState<VoiceList>([]);
+  const [viVoices, setViVoices] = useState<VoiceList>([]);
   const [hasViVoice, setHasViVoice] = useState(true);
 
-  const lastLenRef = useRef<number | null>(null);
+  const lastLenRef = useRef<NumberOrNull>(null);
   const lastSigRef = useRef("");
   const prevPendingRef = useRef(false);
   const prevPhaseRef = useRef(view.phase);
@@ -174,6 +200,7 @@ export function useVoiceAnnouncer(view: PlayerView) {
           enabled: parsed.enabled === true,
           rate: typeof parsed.rate === "number" ? parsed.rate : DEFAULT_PREFS.rate,
           onlyMine: parsed.onlyMine === true,
+          voiceURI: typeof parsed.voiceURI === "string" ? parsed.voiceURI : "",
         });
       }
     } catch {
@@ -181,14 +208,19 @@ export function useVoiceAnnouncer(view: PlayerView) {
     }
 
     const updateVoices = () => {
-      const voices = window.speechSynthesis.getVoices();
-      if (voices.length > 0) {
-        setHasViVoice(voices.some((v) => v.lang.toLowerCase().startsWith("vi")));
-      }
+      const all = window.speechSynthesis.getVoices();
+      if (all.length === 0) return;
+      const viList = all.filter(isViVoice).sort((a, b) => voiceScore(b) - voiceScore(a));
+      setVoices(all);
+      setViVoices(viList);
+      setHasViVoice(viList.length > 0);
     };
+
     updateVoices();
+    const retry = window.setTimeout(updateVoices, 600);
     window.speechSynthesis.addEventListener("voiceschanged", updateVoices);
     return () => {
+      window.clearTimeout(retry);
       window.speechSynthesis.removeEventListener("voiceschanged", updateVoices);
       window.speechSynthesis.cancel();
     };
@@ -201,36 +233,35 @@ export function useVoiceAnnouncer(view: PlayerView) {
       if (priority) {
         synth.cancel();
       } else if (synth.pending) {
-        // Giữ hàng đợi ngắn để không đọc dồn sau nhiều hành động liên tiếp
         return;
       }
+
       const utter = new SpeechSynthesisUtterance(text);
-      const langPrefix = locale === "vi" ? "vi" : "en";
-      utter.lang = langPrefix === "vi" ? "vi-VN" : "en-US";
+      utter.lang = "vi-VN";
       utter.rate = prefs.rate;
-      const voices = synth.getVoices();
-      const match =
-        voices.find((v) => v.lang.toLowerCase() === (langPrefix === "vi" ? "vi-vn" : "en-us")) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
-      if (match) utter.voice = match;
+
+      const all = synth.getVoices();
+      const match = pickBestViVoice(all, prefs.voiceURI);
+      if (match) {
+        utter.voice = match;
+        utter.lang = match.lang || "vi-VN";
+      }
+
       synth.speak(utter);
     },
-    [locale, prefs.rate],
+    [prefs.rate, prefs.voiceURI],
   );
 
-  const updatePrefs = useCallback(
-    (patch: Partial<TtsPrefs>) => {
-      setPrefs((cur) => {
-        const next = { ...cur, ...patch };
-        savePrefs(next);
-        if (patch.enabled === false && typeof window !== "undefined" && "speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
-        return next;
-      });
-    },
-    [],
-  );
+  const updatePrefs = useCallback((patch: Partial<TtsPrefs>) => {
+    setPrefs((cur) => {
+      const next = { ...cur, ...patch };
+      savePrefs(next);
+      if (patch.enabled === false && typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      return next;
+    });
+  }, []);
 
   const toggleEnabled = useCallback(() => {
     const next = !prefs.enabled;
@@ -238,17 +269,13 @@ export function useVoiceAnnouncer(view: PlayerView) {
     lastSigRef.current = view.log.length > 0 ? JSON.stringify(view.log[view.log.length - 1]) : "";
     updatePrefs({ enabled: next });
     if (next) {
-      // Phát ngay trong thao tác bấm để mở khóa âm thanh trên Safari/iOS
-      speak(locale === "vi" ? "Đã bật giọng đọc" : "Announcer enabled", true);
+      speak("Đã bật giọng đọc tiếng Việt", true);
     }
-  }, [locale, prefs.enabled, speak, updatePrefs, view.log]);
+  }, [prefs.enabled, speak, updatePrefs, view.log]);
 
   const testVoice = useCallback(() => {
-    speak(
-      locale === "vi" ? "Thử giọng đọc. Đến lượt bạn." : "Voice test. It is your turn.",
-      true,
-    );
-  }, [locale, speak]);
+    speak("Thử giọng đọc tiếng Việt. Bot một đánh Bắn vào bạn.", true);
+  }, [speak]);
 
   useEffect(() => {
     const log = view.log;
@@ -273,35 +300,39 @@ export function useVoiceAnnouncer(view: PlayerView) {
     lastSigRef.current = tailSig;
 
     for (const entry of fresh) {
-      const line = formatLogSpeech(entry, view.you.name, locale, prefs.onlyMine);
+      const line = formatLogSpeech(entry, view.you.name, prefs.onlyMine);
       if (line) speak(line.text, line.priority);
     }
-  }, [locale, prefs.enabled, prefs.onlyMine, speak, supported, view.log, view.you.name]);
+  }, [prefs.enabled, prefs.onlyMine, speak, supported, view.log, view.you.name]);
 
   useEffect(() => {
     const mustReact = !!view.pending?.youMustRespond;
     if (supported && prefs.enabled && mustReact && !prevPendingRef.current) {
-      speak(locale === "vi" ? "Đến lượt bạn phản ứng" : "Your turn to respond", true);
+      speak("Đến lượt bạn phản ứng", true);
     }
     prevPendingRef.current = mustReact;
-  }, [locale, prefs.enabled, speak, supported, view.pending?.youMustRespond]);
+  }, [prefs.enabled, speak, supported, view.pending?.youMustRespond]);
 
   useEffect(() => {
     if (supported && prefs.enabled && view.phase === "result" && prevPhaseRef.current !== "result") {
-      speak(locale === "vi" ? "Ván đấu đã kết thúc" : "The game is over", true);
+      speak("Ván đấu đã kết thúc", true);
     }
     prevPhaseRef.current = view.phase;
-  }, [locale, prefs.enabled, speak, supported, view.phase]);
+  }, [prefs.enabled, speak, supported, view.phase]);
 
   return {
     supported,
     hasViVoice,
+    voices,
+    viVoices,
+    voiceURI: prefs.voiceURI,
     enabled: prefs.enabled,
     rate: prefs.rate,
     onlyMine: prefs.onlyMine,
     toggleEnabled,
     setRate: (rate: number) => updatePrefs({ rate }),
     setOnlyMine: (onlyMine: boolean) => updatePrefs({ onlyMine }),
+    setVoiceURI: (voiceURI: string) => updatePrefs({ voiceURI }),
     testVoice,
   };
 }
