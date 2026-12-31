@@ -505,6 +505,7 @@ export interface ClientToServerEvents {
   // Luật phòng: có chia nhiệm vụ phụ hay không. Chỉ đổi được ở lobby.
   setMissionsOn: (data: { code: string; on: boolean }) => void;
   setDodgeCityOn: (data: { code: string; on: boolean }) => void;
+  setRoleCounts: (data: { code: string; counts: Record<Role, number> | null }) => void;
   addBot: (data: { code: string }) => void; // host: add an AI player (testing)
   removeBot: (data: { code: string }) => void; // host: remove the last AI player
   pickCharacter: (data: { code: string; characterId: string }) => void;
