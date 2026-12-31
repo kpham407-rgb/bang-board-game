@@ -1,16 +1,14 @@
 "use client";
 
 // Phòng chờ: cái bàn đang đầy dần, ba luật bàn, và nút bắt đầu.
-//
-// File này chỉ lắp ráp. Ghế nằm ở lobby/SeatGrid.tsx, mỗi luật là một lobby/RuleRow.tsx —
-// trước đây cả ba phần nằm chung một file 160 dòng với ba đoạn văn dài luôn mở, và đoạn
-// văn chiếm nhiều chỗ hơn chính cái bàn.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PlayerView, ROLE_EMOJI, type EventLevel, type Role, MAX_PLAYERS, MIN_PLAYERS } from "@/lib/types";
 import { L, useLocale, roleLabel, eventLevelLabel, missionsOnLabel, dodgeCityOnLabel } from "@/lib/i18n";
 import { SeatGrid } from "./lobby/SeatGrid";
 import { RuleRow } from "./lobby/RuleRow";
+
+type RoleCounts = Record<Role, number>;
 
 const ROLE_ORDER: Role[] = ["sheriff", "deputy", "outlaw", "renegade"];
 
@@ -31,7 +29,7 @@ export function Lobby({
   onSetEventLevel: (level: EventLevel) => void;
   onSetMissionsOn: (on: boolean) => void;
   onSetDodgeCityOn: (on: boolean) => void;
-  onSetRoleCounts: (counts: Record<Role, number> | null) => void;
+  onSetRoleCounts: (counts: RoleCounts | null) => void;
 }) {
   const locale = useLocale();
   const n = view.players.length;
@@ -39,7 +37,7 @@ export function Lobby({
   const host = view.you.isHost;
 
   const { sheriff, deputy, outlaw, renegade } = view.roleCounts;
-  const [draft, setDraft] = useState<Record<Role, number>>({ sheriff, deputy, outlaw, renegade });
+  const [draft, setDraft] = useState<RoleCounts>({ sheriff, deputy, outlaw, renegade });
 
   useEffect(() => {
     setDraft({ sheriff, deputy, outlaw, renegade });
@@ -54,28 +52,29 @@ export function Lobby({
   const hasOpponent = draft.outlaw + draft.renegade >= 1;
   const diff = n - total;
 
-  function adjustRole(role: Role, delta: number) {
+  const adjustRole = (role: Role, delta: number) => {
     if (role === "sheriff") return;
     const nextVal = draft[role] + delta;
-    if (nextVal < 0 || nextVal > n - 1) return;
-    const next: Record<Role, number> = { ...draft, [role]: nextVal };
+    if (nextVal < 0) return;
+    if (nextVal > n - 1) return;
+    const next: RoleCounts = { ...draft, [role]: nextVal };
     setDraft(next);
     const nextTotal = next.sheriff + next.deputy + next.outlaw + next.renegade;
     if (nextTotal === n && next.sheriff === 1 && next.outlaw + next.renegade >= 1) {
       onSetRoleCounts(next);
     }
-  }
+  };
 
-  function cancelDraft() {
+  const cancelDraft = () => {
     setDraft({ sheriff, deputy, outlaw, renegade });
-  }
+  };
 
-  function resetRoles() {
+  const resetRoles = () => {
     setDraft({ sheriff, deputy, outlaw, renegade });
     if (view.customRoleSetup) {
       onSetRoleCounts(null);
     }
-  }
+  };
 
   return (
     <div className="card wide lobby-card">
@@ -89,7 +88,7 @@ export function Lobby({
       <SeatGrid players={view.players} youId={view.you.id} isHost={host} onAddBot={onAddBot} onRemoveBot={onRemoveBot} />
 
       {view.roleSetup.length > 0 && (
-        <>
+        <div style={{ marginTop: 14 }}>
           <div
             style={{
               display: "flex",
@@ -97,7 +96,6 @@ export function Lobby({
               justifyContent: "space-between",
               gap: 8,
               flexWrap: "wrap",
-              marginTop: 14,
               marginBottom: 6,
             }}
           >
@@ -134,7 +132,7 @@ export function Lobby({
           </div>
 
           {host ? (
-            <>
+            <div>
               <div
                 style={{
                   display: "grid",
@@ -236,7 +234,7 @@ export function Lobby({
                       )}
                 </p>
               )}
-            </>
+            </div>
           ) : (
             <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
               {view.roleSetup.map((r) => (
@@ -246,12 +244,11 @@ export function Lobby({
               ))}
             </div>
           )}
-        </>
+        </div>
       )}
 
       <label style={{ marginTop: 16 }}>{L(locale, "Luật bàn", "Table rules")}</label>
       <div className="rule-block">
-        {/* Đứng trước hai luật kia: nó quyết định bộ bài, chúng chỉ phủ lên trên. */}
         <RuleRow
           label={L(locale, "Bộ mở rộng", "Expansion")}
           state={dodgeCityOnLabel(locale, view.dodgeCityOn)}
@@ -264,7 +261,6 @@ export function Lobby({
             "Shuffle Dodge City's 40 extra cards into the deck: a thicker pile, more Bang!s and Beers, plus Hideout and Binocular for hiding or seeing farther. Lobby only — the deck is dealt once, when the game starts."
           )}
         />
-        {/* Sự kiện: lớp luật nhà phủ lên luật gốc. Chủ bàn chọn, người khác chỉ xem. */}
         <RuleRow
           label={L(locale, "Sự kiện ngẫu nhiên", "Random events")}
           state={eventLevelLabel(locale, view.eventLevel)}
@@ -277,8 +273,6 @@ export function Lobby({
             "EVERY round — as play returns to the Sheriff — the table draws 2–4 events at once, all applying to EVERYONE until the round ends: no shooting, sandstorm, card rain, reversed order… Live from the very first round. Conflicting events are never drawn together, and no event repeats within a game."
           )}
         />
-        {/* Nhiệm vụ phụ. Luật bàn như sự kiện — phải chốt TRƯỚC khi chia bài, nên nó ở đây
-            chứ không ở SettingsMenu (nơi chứa những thứ mỗi người tự chọn cho máy mình). */}
         <RuleRow
           label={L(locale, "Nhiệm vụ phụ", "Side missions")}
           state={missionsOnLabel(locale, view.missionsOn)}
@@ -287,4 +281,24 @@ export function Lobby({
           onToggle={() => onSetMissionsOn(!view.missionsOn)}
           description={L(
             locale,
-            "Mỗi người nhận MỘT nhiệm vụ bí mật, chỉ mình thấy. Mọi nhiệm vụ đều đòi hy sinh thật — chịu trúng đòn khi đang có Missed! trong tay, bỏ trọn một lượt, từ chối uống Beer khi đang thiếu máu… Làm xong thì được thưởng bài và cả
+            "Mỗi người nhận MỘT nhiệm vụ bí mật, chỉ mình thấy. Mọi nhiệm vụ đều đòi hy sinh thật — chịu trúng đòn khi đang có Missed! trong tay, bỏ trọn một lượt, từ chối uống Beer khi đang thiếu máu… Làm xong thì được thưởng bài và cả bàn biết bạn đã làm gì.",
+            "Everyone gets ONE secret mission, visible only to them. Every mission asks for a real sacrifice — taking a hit while holding a Missed!, spending a whole turn on nothing, refusing a Beer while wounded… Finish it and you draw cards, and the table learns what you did."
+          )}
+        />
+      </div>
+
+      <Link href="/luat" className="quiet-link">
+        {L(locale, "Xem toàn bộ lá bài và nhân vật", "Browse every card and character")}
+      </Link>
+
+      <div style={{ height: 14 }} />
+      {view.you.canStart ? (
+        <button onClick={onStart} disabled={!canStart}>
+          {n < MIN_PLAYERS ? L(locale, `Cần thêm ${MIN_PLAYERS - n} người`, `Need ${MIN_PLAYERS - n} more`) : L(locale, "Bắt đầu ván", "Start game")}
+        </button>
+      ) : (
+        <p className="muted">{L(locale, "Đang chờ chủ bàn bắt đầu…", "Waiting for the host to start…")}</p>
+      )}
+    </div>
+  );
+}
