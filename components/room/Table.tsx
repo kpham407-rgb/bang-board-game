@@ -181,7 +181,7 @@ export function Table({
       return true;
     }
     if (bangLike(defId) && !you.canBang) {
-      flash(L(locale, "Bạn hết lượt Bang!", "No Bang! left this turn."));
+      flash(L(locale, "Bạn hết lượt Bắn!", "No Bang! left this turn."));
       return true;
     }
     if (you.blockedDefIds.includes(defId)) {
@@ -300,8 +300,8 @@ export function Table({
     : [];
 
   const aimText: Record<string, [string, string]> = {
-    bang: [`Chọn mục tiêu Bang! (trong tầm ${you.range})`, `Choose a Bang! target (range ${you.range})`],
-    missed: [`Dùng Né làm Bang! — chọn mục tiêu (trong tầm ${you.range})`, `Missed! as Bang! — choose a target (range ${you.range})`],
+    bang: [`Chọn mục tiêu Bắn! (trong tầm ${you.range})`, `Choose a Bang! target (range ${you.range})`],
+    missed: [`Dùng Né làm Bắn! — chọn mục tiêu (trong tầm ${you.range})`, `Missed! as Bang! — choose a target (range ${you.range})`],
     jail: ["Chọn người để bỏ tù (không phải Sheriff)", "Choose someone to jail (not the Sheriff)"],
     panic: ["Khoảng cách 1: bấm thẻ đối thủ (rút mù) hoặc bấm thanh trang bị (lấy lá đó)", "Distance 1: click opponent card (random hand card) or equipment bar"],
     duel: ["Chọn người để Duel", "Choose someone to Duel"],
