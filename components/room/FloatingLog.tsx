@@ -6,6 +6,11 @@ import { L, useLocale } from "@/lib/i18n";
 type Pos = { x: number; y: number };
 
 const STORAGE_KEY = "bang-log-panel-prefs-v1";
+const MOBILE_MQ = "(max-width: 960px), (max-height: 520px)";
+
+function isMobileViewport(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(MOBILE_MQ).matches;
+}
 
 function savePrefs(collapsed: boolean, pos: Pos | null) {
   try {
@@ -26,6 +31,7 @@ export function FloatingLog({
 }) {
   const locale = useLocale();
   const wrapRef = useRef<HTMLDivElement>(null);
+  const collapsedRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -35,13 +41,16 @@ export function FloatingLog({
     moved: boolean;
   } | null>(null);
 
+  const [isMobile, setIsMobile] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [pos, setPos] = useState<Pos | null>(null);
   const [dragging, setDragging] = useState(false);
   const [seenLog, setSeenLog] = useState(logCount);
   const [seenInbox, setSeenInbox] = useState(inboxCount);
 
-  const clampPos = (x: number, y: number, isCollapsed = collapsed): Pos => {
+  collapsedRef.current = collapsed;
+
+  const clampPos = (x: number, y: number, isCollapsed = collapsedRef.current): Pos => {
     if (typeof window === "undefined") return { x, y };
     const el = wrapRef.current;
     const w = el?.offsetWidth || (isCollapsed ? 150 : 268);
@@ -55,19 +64,25 @@ export function FloatingLog({
   };
 
   useEffect(() => {
+    const mobile = isMobileViewport();
+    setIsMobile(mobile);
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { collapsed?: boolean; pos?: Pos | null };
-        if (typeof parsed.collapsed === "boolean") setCollapsed(parsed.collapsed);
+        if (mobile) {
+          setCollapsed(true);
+        } else if (typeof parsed.collapsed === "boolean") {
+          setCollapsed(parsed.collapsed);
+        }
         if (parsed.pos && typeof parsed.pos.x === "number" && typeof parsed.pos.y === "number") {
           setPos(parsed.pos);
         }
-      } else if (window.innerWidth <= 960) {
+      } else if (mobile) {
         setCollapsed(true);
       }
     } catch {
-      // Bỏ qua lỗi đọc localStorage
+      if (mobile) setCollapsed(true);
     }
     setSeenLog(logCount);
     setSeenInbox(inboxCount);
@@ -83,6 +98,7 @@ export function FloatingLog({
   }, [collapsed, logCount, inboxCount]);
 
   useEffect(() => {
+    if (isMobile) return;
     const id = requestAnimationFrame(() => {
       setPos((cur) => {
         if (!cur) return cur;
@@ -91,20 +107,34 @@ export function FloatingLog({
       });
     });
     return () => cancelAnimationFrame(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [collapsed]);
+  }, [collapsed, isMobile]);
 
   useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MQ);
+    const onMq = () => {
+      const mobile = mq.matches;
+      setIsMobile(mobile);
+      if (mobile) {
+        setDragging(false);
+        dragRef.current = null;
+        setCollapsed(true);
+      }
+    };
     const onResize = () => {
+      if (mq.matches) return;
       setPos((cur) => {
         if (!cur) return cur;
-        const next = clampPos(cur.x, cur.y);
+        const next = clampPos(cur.x, cur.y, collapsedRef.current);
         return next.x === cur.x && next.y === cur.y ? cur : next;
       });
     };
+    mq.addEventListener("change", onMq);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  });
+    return () => {
+      mq.removeEventListener("change", onMq);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
 
   const toggleCollapsed = (next: boolean) => {
     setCollapsed(next);
@@ -112,7 +142,9 @@ export function FloatingLog({
       setSeenLog(logCount);
       setSeenInbox(inboxCount);
     }
-    savePrefs(next, pos);
+    if (!isMobileViewport()) {
+      savePrefs(next, pos);
+    }
   };
 
   const resetPos = () => {
@@ -121,6 +153,7 @@ export function FloatingLog({
   };
 
   const startDrag = (e: PointerEvent<HTMLElement>, allowClickToggle: boolean) => {
+    if (isMobileViewport()) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (!allowClickToggle && (e.target as HTMLElement).closest("button")) return;
     const el = wrapRef.current;
@@ -170,20 +203,27 @@ export function FloatingLog({
 
   const unread = collapsed ? Math.max(0, logCount - seenLog) : 0;
   const hasNewInbox = collapsed && inboxCount > seenInbox;
-  const posStyle = pos ? { left: pos.x, top: pos.y, right: "auto" } : { top: 54, right: 10 };
+  const posStyle = isMobile
+    ? undefined
+    : pos
+    ? { left: pos.x, top: pos.y, right: "auto" }
+    : { top: 54, right: 10 };
 
   return (
     <div
       ref={wrapRef}
       style={posStyle}
-      className={`tqs-log-window${collapsed ? " collapsed" : ""}${dragging ? " dragging" : ""}`}
+      className={`tqs-log-window${collapsed ? " collapsed" : ""}${dragging ? " dragging" : ""}${isMobile ? " mobile" : ""}`}
     >
       {collapsed ? (
         <div
           role="button"
           tabIndex={0}
           className="tqs-log-pill"
-          title={L(locale, "Bấm để mở · giữ để kéo", "Click to expand · drag to move")}
+          title={isMobile ? L(locale, "Mở lịch sử", "Open log") : L(locale, "Bấm để mở · giữ để kéo", "Click to expand · drag to move")}
+          onClick={() => {
+            if (isMobile) toggleCollapsed(false);
+          }}
           onPointerDown={(e) => startDrag(e, true)}
           onPointerMove={onDragMove}
           onPointerUp={(e) => endDrag(e, true)}
@@ -204,17 +244,19 @@ export function FloatingLog({
         <>
           <div
             className="tqs-log-handle"
-            title={L(locale, "Kéo để di chuyển · nhấn đúp về góc phải", "Drag to move · double-click to reset")}
+            title={isMobile ? L(locale, "Lịch sử ván đấu", "Game log") : L(locale, "Kéo để di chuyển · nhấn đúp về góc phải", "Drag to move · double-click to reset")}
             onPointerDown={(e) => startDrag(e, false)}
             onPointerMove={onDragMove}
             onPointerUp={(e) => endDrag(e, false)}
             onPointerCancel={(e) => endDrag(e, false)}
-            onDoubleClick={resetPos}
+            onDoubleClick={() => {
+              if (!isMobile) resetPos();
+            }}
           >
             <span className="tqs-log-grip" aria-hidden="true">⋮⋮</span>
             <span className="tqs-log-title">📜 {L(locale, "Lịch sử", "Log")}</span>
             <div className="tqs-log-actions">
-              {pos && (
+              {pos && !isMobile && (
                 <button
                   type="button"
                   className="tqs-log-btn"
