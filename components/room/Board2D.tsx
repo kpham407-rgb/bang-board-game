@@ -112,10 +112,10 @@ export function CharacterAbilityList({ c }: { c: Character }) {
     lines.push(vi ? `Mỗi pha rút được thêm ${e.drawCountDelta} lá.` : `Draw +${e.drawCountDelta} extra card(s) in draw phase.`);
   }
   if (e.unlimitedBang) {
-    lines.push(vi ? "Không giới hạn số lá Bang! trong mỗi lượt." : "May play any number of Bang! cards per turn.");
+    lines.push(vi ? "Không giới hạn số lá Bắn! trong mỗi lượt." : "May play any number of Bang! cards per turn.");
   }
   if (e.missedNeededDelta) {
-    lines.push(vi ? `Bang! của bạn cần thêm ${e.missedNeededDelta} lá Missed! để né.` : `Your Bang! requires +${e.missedNeededDelta} extra Missed!.`);
+    lines.push(vi ? `Bắn! của bạn cần thêm ${e.missedNeededDelta} lá Missed! để né.` : `Your Bang! requires +${e.missedNeededDelta} extra Missed!.`);
   }
   if (e.useAs) {
     lines.push(vi ? `Có thể dùng ${e.useAs[0]} thay ${e.useAs[1]} và ngược lại.` : `May use ${e.useAs[0]} as ${e.useAs[1]} and vice versa.`);
@@ -178,7 +178,7 @@ export function CharacterAbilityList({ c }: { c: Character }) {
     lines.push(vi ? "Tự mất 1 máu để rút 2 lá bài trong lượt." : "Lose 1 HP to draw 2 cards on your turn.");
   }
   if (e.burnTwoToShoot) {
-    lines.push(vi ? "Bỏ 2 lá bất kỳ để bắn 1 Bang! (1 lần/lượt)." : "Discard 2 cards to shoot a Bang! (once/turn).");
+    lines.push(vi ? "Bỏ 2 lá bất kỳ để bắn 1 lá Bắn! (1 lần/lượt)." : "Discard 2 cards to shoot a Bang! (once/turn).");
   }
   if (e.burnBlueToDraw) {
     lines.push(vi ? "Bỏ 1 lá xanh trên tay để rút 2 lá (2 lần/lượt)." : "Discard 1 blue card from hand to draw 2 (twice/turn).");
@@ -585,7 +585,7 @@ export function Board2D({
                 <strong>{you.hand.length}/{you.handLimit}</strong>
               </div>
               <div>
-                <small>Bang!</small>
+                <small>{L(locale, "Bắn!", "Bang!")}</small>
                 <strong>{you.character?.effect.unlimitedBang ? "∞" : you.canBang ? L(locale, "Còn", "Yes") : L(locale, "Hết", "No")}</strong>
               </div>
               <div>
