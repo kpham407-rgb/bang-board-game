@@ -213,7 +213,7 @@ function LastActionLine({ entry }: { entry?: LogEntry }) {
   else if (entry.kind === "discard") text = L(locale, `${a} bỏ ${entry.n ?? 1} lá`, `${a} discarded ${entry.n ?? 1}`);
   else if (entry.kind === "react") text = L(locale, `${a} đỡ bằng ${c || "phản ứng"}`, `${a} reacted with ${c || "card"}`);
   else if (entry.kind === "death") text = L(locale, `${a} bị loại${entry.role ? ` (${roleLabel(locale, entry.role)})` : ""}`, `${a} eliminated${entry.role ? ` (${roleLabel(locale, entry.role)})` : ""}`);
-  else if (entry.kind === "check") text = L(locale, `Lật bài ${viCheckKind(entry.checkKind)}: ${c}`, `Check ${entry.checkKind || ""}: ${c}`);;
+  else if (entry.kind === "check") text = L(locale, `Lật bài ${viCheckKind(entry.checkKind)}: ${c}`, `Check ${entry.checkKind || ""}: ${c}`);
   else if (entry.kind === "ghost") text = L(locale, `${a} đứng dậy lượt ma`, `${a} takes a ghost turn`);
   else if (entry.kind === "surrender") text = L(locale, `${a} đầu hàng`, `${a} surrendered`);
   else if (entry.kind === "event") text = L(locale, `Sự kiện mới: ${entry.event || ""}`, `New event: ${entry.event || ""}`);
