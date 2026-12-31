@@ -27,6 +27,7 @@ import { ResultOverlay } from "./ResultOverlay";
 import { SettingsMenu } from "./SettingsMenu";
 import { TableChoice } from "./TableChoice";
 import type { VoicePresence } from "./VoiceChat";
+import { viCardName } from "@/lib/cardVi";
 
 export function Table({
   view,
@@ -695,8 +696,8 @@ export function Table({
           {paying
             ? L(
                 locale,
-                `${paying.card.name}: chạm ${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard} lá nữa để trả giá (${paying.pick.length}/${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard})`,
-                `${paying.card.name}: tap ${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard} more card(s) to pay (${paying.pick.length}/${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard})`
+                `${viCardName(paying.card.defId, paying.card.name)}: chạm ${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard} lá nữa để trả giá (${paying.pick.length}/${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard})`,
+                `${viCardName(paying.card.defId, paying.card.name)}: tap ${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard} more card(s) to pay (${paying.pick.length}/${CARD_DEF_BY_ID[paying.card.defId]?.costDiscard})`
               )
             : ability
             ? `${L(locale, ABILITY_SPEC[ability.kind].picking[0], ABILITY_SPEC[ability.kind].picking[1])} (${ability.pick.length}/${ABILITY_SPEC[ability.kind].need})`
